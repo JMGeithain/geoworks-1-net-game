@@ -13,8 +13,8 @@
 ;  * Right mouse button: GEOS numbers the button messages START_SELECT (195),
 ;    END_SELECT (196), START_MOVE_COPY (197), END_MOVE_COPY, START_FEATURES
 ;    (199), END_FEATURES, START_OTHER (201). Only 195/196 are confirmed by the
-;    SDK, so 197, 199 and 201 all rotate clockwise; DEBUG_MOUSE shows which
-;    one GeoWorks 1.28 really sends.
+;    SDK, so 197, 199 and 201 all rotate clockwise. Tested in GeoWorks 1.28:
+;    the right button rotates clockwise (build NET2-MAUSTEST).
 ;  * GeoWorks 1 runs in real mode, so the BIOS tick counter at 0040:006C can
 ;    be read directly to seed the random generator.
 ;  * As in Snake, the code resource is writable and stays resident, so the
@@ -30,7 +30,7 @@
 %define VIEW_H 350
 %define MAXN 13
 %define MAXNN MAXN*MAXN
-%define DEBUG_MOUSE 1                ; 1 = show the last mouse message number
+%define DEBUG_MOUSE 0                ; 1 = show the last mouse message number
 
 ; Colours (GEOS default palette)
 %define C_BLACK  0
@@ -1256,7 +1256,7 @@ info_lines:
  LINE 'Portable Puzzle Collection'
  LINE '2026 (c) Johannes M',0x9A,'ller, Syhra'
  LINE 'Apache-Lizenz 2.0'
- LINE 'Build: 20261130-NET2-MAUSTEST'
+ LINE 'Build: 20261130-NET2'
  LINE 'Klick oder Esc: zur',0x9F,'ck zum Spiel'
  db 0
 

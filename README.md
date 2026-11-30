@@ -59,12 +59,13 @@ Hilfefenster und Icon ein. Das Icon entsteht mit `tools/make_icon.py` als
 
 ## Stand
 
-`NET.GEO` im Hauptordner ist die fertig gebaute Version (13 018 Bytes,
-Build `20261130-NET1`). Sie startet in GeoWorks 1.28 mit eigenem Icon im
-GeoManager, zeigt Spielfeld, Menüs *Spiel*, *Größe*, *Hilfe* und die
-Knopfleiste. Spiellogik (Netzerzeugung, Mischen, Verbindungsprüfung, Drehen,
-Lösen) und die Zeichenaufrufe wurden zusätzlich in einem 8086-Emulator geprüft
-(`tests/`).
+Version 1.1 (Build `20261130-NET2`): linke Maustaste dreht gegen, rechte
+Maustaste im Uhrzeigersinn. In GeoWorks 1.28 geprüft: Start mit eigenem Icon,
+Spielfeld, Menüs *Spiel*, *Größe*, *Hilfe*, Knopfleiste, Lösen von Hand
+(9 × 9), „Lösung zeigen“ und die rechte Maustaste. Spiellogik und
+Zeichenaufrufe werden zusätzlich in einem 8086-Emulator geprüft (`tests/`).
+
+`NET.GEO` im Hauptordner ist die fertig gebaute Version.
 
 Annahmen im Code:
 
@@ -72,6 +73,11 @@ Annahmen im Code:
   (GeoWorks 1 läuft im Real Mode).
 - Der Spielstand liegt wie bei Schnecke in beschreibbaren Variablen im
   Code-Segment.
+- Die rechte Maustaste: Das SDK belegt nur `MSG_META_START_SELECT` (195).
+  Net fängt zusätzlich 197, 199 und 201 ab (nach GEOS-Schema Move/Copy,
+  Features, Other) und dreht dabei im Uhrzeigersinn. Mit `DEBUG_MOUSE 1` in
+  `app/net.nasm` zeigt das Spiel die Nummer der zuletzt empfangenen
+  Maus-Nachricht an.
 
 ## Installation ohne Bauen
 
