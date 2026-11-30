@@ -65,7 +65,7 @@ Spielfeld, Menüs *Spiel*, *Größe*, *Hilfe*, Knopfleiste, Lösen von Hand
 (9 × 9), „Lösung zeigen“ und die rechte Maustaste. Spiellogik und
 Zeichenaufrufe werden zusätzlich in einem 8086-Emulator geprüft (`tests/`).
 
-`NET.GEO` im Hauptordner ist die fertig gebaute Version.
+`NET.GEO` im Hauptordner ist die fertig gebaute Version 1.1.
 
 Annahmen im Code:
 
