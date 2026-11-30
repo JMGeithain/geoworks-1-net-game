@@ -1,0 +1,51 @@
+# Net Hilfe -> echtes Hilfefenster (tools/gen_helptext.py).
+# Zeilen: "H " Ueberschrift, "T " Text, "B " Aufzaehlung, "C " Fortsetzung
+# einer Aufzaehlung, "S " hervorgehobene Zeile, leere Zeile = Absatzende.
+# Das Textobjekt bricht die Zeilen selbst um.
+S Zum Blättern in dieser Hilfe…
+B Die Bildlaufleiste rechts benutzen oder die Knöpfe Seite hoch und Seite runter unten im Fenster.
+
+H WORUM GEHT ES?
+T Net ist ein Denkspiel nach der Idee von „Net“ aus Simon Tathams
+T Portable Puzzle Collection. Das Spielfeld zeigt ein Netzwerk aus
+T Leitungen. In der Mitte steht der Server (blaues Kästchen), an den
+T Leitungsenden stehen Rechner (kleine Kästchen). Alle Felder wurden zu
+T Beginn zufällig gedreht.
+
+T Ziel ist es, die Felder so zu drehen, dass jedes Feld mit dem Server
+T verbunden ist. Leitungen, die Strom vom Server bekommen, sind türkis
+T gezeichnet, alle anderen schwarz. Die Lösung hat keine Schleifen und
+T keine offenen Leitungsenden.
+
+H BEDIENUNG MIT DER MAUS
+B Ein Klick auf ein Feld dreht es um eine Vierteldrehung im Uhrzeigersinn.
+
+H BEDIENUNG MIT DER TASTATUR
+B Pfeiltasten: Der erste Druck zeigt den roten Rahmen, weitere Drücke
+C bewegen ihn von Feld zu Feld.
+B Leertaste oder D: das Feld im Uhrzeigersinn drehen.
+B A: das Feld gegen den Uhrzeigersinn drehen.
+B L: das Feld sperren oder wieder freigeben. Gesperrte Felder sind grau
+C und lassen sich nicht drehen. So kann man sichere Felder festhalten.
+B N: ein neues Spiel beginnen.
+
+H MENÜS UND KNÖPFE
+B Spiel > Neues Spiel: mischt ein neues Netzwerk.
+B Spiel > Lösung zeigen: dreht alle Felder in die richtige Lage. Danach
+C ist das Spiel beendet.
+B Spiel > Alle Sperren aufheben: gibt alle gesperrten Felder frei.
+B Spiel > Info: Version und Lizenz. Klick oder Esc führt zurück.
+B Größe: Spielfelder von 5 x 5 bis 13 x 13 Feldern. Eine neue Größe
+C beginnt sofort ein neues Spiel.
+
+H TIPPS
+B Felder am Rand und in den Ecken haben wenige Möglichkeiten. Dort
+C anfangen und richtige Felder mit L sperren.
+B Ein gerades Stück am Rand muss am Rand entlang laufen.
+B Zwei Rechner (Leitungsenden) dürfen nie direkt miteinander verbunden
+C sein, sonst wären sie vom Rest abgeschnitten.
+
+H ANZEIGE RECHTS
+T Rechts stehen die Spielfeldgröße, die Zahl der Züge (Drehungen) und
+T wie viele Felder schon mit dem Server verbunden sind. Ist alles
+T verbunden, erscheint „Gelöst!“.

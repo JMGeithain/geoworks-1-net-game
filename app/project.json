@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "net",
+  "kind": "application",
+  "backend": "ensemble12",
+  "cpu": "8086",
+  "long_name": "Net",
+  "token": "NETG",
+  "sources": [
+    {
+      "language": "nasm",
+      "path": "net.nasm"
+    }
+  ],
+  "view": {
+    "width": 540,
+    "height": 350
+  },
+  "native_runtime_tested": false
+}
+

@@ -1,0 +1,43 @@
+NET - Denkspiel fuer GeoWorks 1 (Ensemble 1.2 / GeoWorks 1.28)
+===============================================================
+
+Spielidee: "Net" aus Simon Tatham's Portable Puzzle Collection.
+Eigene Umsetzung in 8086-Assembler.
+
+DATEI
+  NET.GEO       das Spiel (Programmname "Net", eigenes Icon)
+
+INSTALLATION
+  1. GeoWorks beenden.
+  2. NET.GEO in einen Ordner im GeoWorks-Verzeichnis kopieren,
+     z. B. nach WORLD.
+  3. GeoWorks starten, im GeoManager das Icon "Net" doppelklicken.
+
+SPIELREGELN
+  - In der Mitte steht der Server (blaues Kaestchen), an den
+    Leitungsenden stehen Rechner (kleine Kaestchen).
+  - Alle Felder sind verdreht. Drehe sie so, dass jedes Feld mit
+    dem Server verbunden ist.
+  - Verbundene Leitungen sind tuerkis, die anderen schwarz.
+  - Die Loesung hat keine Schleifen und keine offenen Enden.
+
+STEUERUNG
+  Mausklick              Feld im Uhrzeigersinn drehen
+  Pfeiltasten            roten Rahmen zeigen und bewegen
+  Leertaste oder D       Feld im Uhrzeigersinn drehen
+  A                      Feld gegen den Uhrzeigersinn drehen
+  L                      Feld sperren / freigeben (grau = gesperrt)
+  N                      neues Spiel
+
+MENUES
+  Spiel   Neues Spiel, Loesung zeigen, Alle Sperren aufheben, Info
+  Groesse 5 x 5, 7 x 7, 9 x 9, 11 x 11, 13 x 13
+  Hilfe   Hilfe zu Net (Hilfefenster mit Bildlaufleiste)
+
+TIPPS
+  - Am Rand und in den Ecken anfangen, dort gibt es wenige
+    Moeglichkeiten. Sichere Felder mit L sperren.
+  - Zwei Rechner duerfen nie direkt verbunden sein.
+
+LIZENZ
+  Apache-Lizenz 2.0, (c) 2026 Johannes Moeller
