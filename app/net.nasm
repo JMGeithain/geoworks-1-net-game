@@ -10,6 +10,11 @@
 ; has no loops and no loose ends.
 ;
 ; UNVERIFIED ASSUMPTIONS (not covered by the SDK's ABI inventory):
+;  * Right mouse button: GEOS numbers the button messages START_SELECT (195),
+;    END_SELECT (196), START_MOVE_COPY (197), END_MOVE_COPY, START_FEATURES
+;    (199), END_FEATURES, START_OTHER (201). Only 195/196 are confirmed by the
+;    SDK, so 197, 199 and 201 all rotate clockwise; DEBUG_MOUSE shows which
+;    one GeoWorks 1.28 really sends.
 ;  * GeoWorks 1 runs in real mode, so the BIOS tick counter at 0040:006C can
 ;    be read directly to seed the random generator.
 ;  * As in Snake, the code resource is writable and stays resident, so the
@@ -25,6 +30,7 @@
 %define VIEW_H 350
 %define MAXN 13
 %define MAXNN MAXN*MAXN
+%define DEBUG_MOUSE 1                ; 1 = show the last mouse message number
 
 ; Colours (GEOS default palette)
 %define C_BLACK  0
@@ -65,11 +71,12 @@ G1_METHOD 0x0004, meta_attach
 G1_METHOD 0x0057, view_closed
 vis_class_table:
  db 'G1VISCLS'
- dw 13
- dw 0x2071,0x0049,0x007b,0x00c3
+ dw 16
+ dw 0x2071,0x0049,0x007b,0x00c3,0x00c5,0x00c7,0x00c9
  dw 0x0c10,0x0c11,0x0c12,0x0c13,0x0c14
  dw 0x0c20,0x0c21,0x0c22,0x0c24
  dw vis_draw,vis_exposed,vis_kbd_char,vis_start_select
+ dw vis_button_c5,vis_button_c7,vis_button_c9
  dw size_5,size_7,size_9,size_11,size_13
  dw choose_new,choose_solve,choose_info,choose_unlock
 
@@ -284,8 +291,26 @@ vis_kbd_char:
  mov ax,0x007b
  jmp vis_super
 
+; Left button rotates anticlockwise, right button clockwise (as in Net).
 vis_start_select:
  VIS_ENTER
+ mov byte [cs:mdir],1
+ mov word [cs:lastmsg],0x00c3
+ jmp mouse_common
+vis_button_c5:
+ VIS_ENTER
+ mov word [cs:lastmsg],0x00c5
+ jmp mouse_right
+vis_button_c7:
+ VIS_ENTER
+ mov word [cs:lastmsg],0x00c7
+ jmp mouse_right
+vis_button_c9:
+ VIS_ENTER
+ mov word [cs:lastmsg],0x00c9
+mouse_right:
+ mov byte [cs:mdir],0
+mouse_common:
  cmp byte [cs:panel],0
  je .board
  mov byte [cs:panel],0
@@ -315,7 +340,7 @@ vis_start_select:
  mov al,[cs:tmp_r]
  mov [cs:cur_r],al
  mov byte [cs:curvis],0
- mov al,0
+ mov al,[cs:mdir]
  call rotate_cursor
 .redraw:
  call redraw
@@ -1095,6 +1120,17 @@ paint_panel:
  mov ax,PX
  mov bx,OY+36
  call buf_draw
+%if DEBUG_MOUSE
+ call buf_reset
+ mov si,s_mouse
+ mov cx,s_mouse_end-s_mouse
+ call buf_str
+ mov ax,[cs:lastmsg]
+ call buf_num
+ mov ax,PX
+ mov bx,OY+88
+ call buf_draw
+%endif
  ; status
  cmp byte [cs:shown],0
  jne .shown
@@ -1195,12 +1231,15 @@ s_conn: db 'Verbunden: '
 s_conn_end:
 s_of: db ' von '
 s_of_end:
+s_mouse: db 'Maus-Nachricht: '
+s_mouse_end:
 s_won: db 'Gel',0x9A,'st!'
 s_won_end:
 s_shown: db 'L',0x9A,'sung'
 s_shown_end:
 hints:
- LINE 'Mausklick: Feld rechts drehen'
+ LINE 'Linksklick: Feld links drehen'
+ LINE 'Rechtsklick: Feld rechts drehen'
  LINE 'Pfeiltasten: Feld w',0x8A,'hlen'
  LINE 'Leertaste oder D: rechts drehen'
  LINE 'A: links drehen'
@@ -1209,7 +1248,7 @@ hints:
  LINE 'Ziel: jedes Feld mit dem'
  LINE 'Server (blau) verbinden.'
  db 0
-info_title: db 'Net 1.0'
+info_title: db 'Net 1.1'
 info_title_end:
 info_lines:
  LINE 'f',0x9F,'r GeoWorks 1.*'
@@ -1217,7 +1256,7 @@ info_lines:
  LINE 'Portable Puzzle Collection'
  LINE '2026 (c) Johannes M',0x9A,'ller, Syhra'
  LINE 'Apache-Lizenz 2.0'
- LINE 'Build: 20261130-NET1'
+ LINE 'Build: 20261130-NET2-MAUSTEST'
  LINE 'Klick oder Esc: zur',0x9F,'ck zum Spiel'
  db 0
 
@@ -1243,6 +1282,8 @@ curvis:   db 0
 cur_r:    db 3
 cur_c:    db 3
 tmp_r:    db 0
+mdir:     db 0
+lastmsg:  dw 0
 crow:     db 0
 ccol:     db 0
 cdir:     db 0

@@ -18,7 +18,8 @@ T gezeichnet, alle anderen schwarz. Die Lösung hat keine Schleifen und
 T keine offenen Leitungsenden.
 
 H BEDIENUNG MIT DER MAUS
-B Ein Klick auf ein Feld dreht es um eine Vierteldrehung im Uhrzeigersinn.
+B Linke Maustaste: das Feld um eine Vierteldrehung gegen den Uhrzeigersinn drehen.
+B Rechte Maustaste: das Feld um eine Vierteldrehung im Uhrzeigersinn drehen.
 
 H BEDIENUNG MIT DER TASTATUR
 B Pfeiltasten: Der erste Druck zeigt den roten Rahmen, weitere Drücke

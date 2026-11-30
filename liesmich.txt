@@ -22,7 +22,8 @@ SPIELREGELN
   - Die Loesung hat keine Schleifen und keine offenen Enden.
 
 STEUERUNG
-  Mausklick              Feld im Uhrzeigersinn drehen
+  Linke Maustaste        Feld gegen den Uhrzeigersinn drehen
+  Rechte Maustaste       Feld im Uhrzeigersinn drehen
   Pfeiltasten            roten Rahmen zeigen und bewegen
   Leertaste oder D       Feld im Uhrzeigersinn drehen
   A                      Feld gegen den Uhrzeigersinn drehen

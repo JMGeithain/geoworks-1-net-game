@@ -20,7 +20,8 @@ Schleifen, keine offenen Enden und keine Kreuzungsstücke.
 
 | Eingabe | Wirkung |
 |---|---|
-| Mausklick auf ein Feld | Feld im Uhrzeigersinn drehen |
+| linke Maustaste | Feld gegen den Uhrzeigersinn drehen |
+| rechte Maustaste | Feld im Uhrzeigersinn drehen |
 | Pfeiltasten | roten Auswahlrahmen zeigen bzw. bewegen |
 | Leertaste oder **D** | Feld im Uhrzeigersinn drehen |
 | **A** | Feld gegen den Uhrzeigersinn drehen |
