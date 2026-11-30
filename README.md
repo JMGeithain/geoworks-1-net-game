@@ -58,16 +58,24 @@ Hilfefenster und Icon ein. Das Icon entsteht mit `tools/make_icon.py` als
 
 ## Stand
 
-Spiellogik (Netzerzeugung, Mischen, Verbindungsprüfung, Drehen, Lösen) und
-die Zeichenaufrufe wurden in einem 8086-Emulator geprüft.
-`native_runtime_tested` ist noch `false`: ein Lauf in GeoWorks 1.28 steht aus.
+`NET.GEO` im Hauptordner ist die fertig gebaute Version (13 018 Bytes,
+Build `20261130-NET1`). Sie startet in GeoWorks 1.28 mit eigenem Icon im
+GeoManager, zeigt Spielfeld, Menüs *Spiel*, *Größe*, *Hilfe* und die
+Knopfleiste. Spiellogik (Netzerzeugung, Mischen, Verbindungsprüfung, Drehen,
+Lösen) und die Zeichenaufrufe wurden zusätzlich in einem 8086-Emulator geprüft
+(`tests/`).
 
-Annahmen, die nur in GeoWorks selbst geprüft werden können:
+Annahmen im Code:
 
 - Der Zufallsstartwert wird direkt aus dem BIOS-Zähler `0040:006C` gelesen
   (GeoWorks 1 läuft im Real Mode).
 - Der Spielstand liegt wie bei Schnecke in beschreibbaren Variablen im
   Code-Segment.
+
+## Installation ohne Bauen
+
+GeoWorks beenden, `NET.GEO` nach `GEOWORKS\WORLD` kopieren, GeoWorks starten
+und im GeoManager **Net** doppelklicken.
 
 ## Lizenz
 
