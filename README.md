@@ -84,10 +84,10 @@ Info-Fensters in beiden Sprachen (`tests/`). In GeoWorks 1.28 geprüft:
 Spiel-Menü mit „Info über Net“ bzw. „About NET-Game“, das Info-Fenster in
 beiden Sprachen und die englischen Menüs.
 
-Version 1.1 (Build `20261130-NET2`) ist in GeoWorks 1.28 geprüft: Start mit
-eigenem Icon, Spielfeld, Menüs, Knopfleiste, Lösen von Hand (9 × 9),
-„Lösung zeigen“ und die rechte Maustaste. `NET.GEO` im Hauptordner ist noch
-diese Version 1.1.
+`NET.GEO` (deutsch) und `NETGAME.GEO` (englisch) im Hauptordner sind die
+fertig gebauten Dateien von Version 1.2. Schon mit Version 1.1 in GeoWorks
+1.28 geprüft: Start mit eigenem Icon, Spielfeld, Menüs, Knopfleiste, Lösen von
+Hand (9 × 9), „Lösung zeigen“ und die rechte Maustaste.
 
 Annahmen im Code:
 
