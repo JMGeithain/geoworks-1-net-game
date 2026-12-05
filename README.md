@@ -80,8 +80,9 @@ Hilfefenster und Icon ein. Das Icon entsteht mit `tools/make_icon.py` als
 
 Version 1.2 (Build `20261205-NET3`): Info-Fenster und englische Ausgabe. Im
 8086-Emulator geprüft: Spiellogik, Zeichnung des Spielfelds und des
-Info-Fensters in beiden Sprachen (`tests/`). Ein Lauf in GeoWorks 1.28 steht
-für 1.2 noch aus.
+Info-Fensters in beiden Sprachen (`tests/`). In GeoWorks 1.28 geprüft:
+Spiel-Menü mit „Info über Net“ bzw. „About NET-Game“, das Info-Fenster in
+beiden Sprachen und die englischen Menüs.
 
 Version 1.1 (Build `20261130-NET2`) ist in GeoWorks 1.28 geprüft: Start mit
 eigenem Icon, Spielfeld, Menüs, Knopfleiste, Lösen von Hand (9 × 9),
