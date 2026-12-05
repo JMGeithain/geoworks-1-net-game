@@ -45,7 +45,7 @@ Schleifen, keine offenen Enden und keine Kreuzungsstücke.
 Native GeoWorks-Menüs:
 
 - **Spiel**: Neues Spiel, Lösung zeigen, Alle Sperren aufheben, Info über
-  Net, Beenden (kein eigenes Datei-Menü)
+  Net (kein eigenes Datei-Menü)
 - **Größe**: 5 × 5, 7 × 7 (Start), 9 × 9, 11 × 11, 13 × 13
 - **Hilfe ▸ Hilfe zu Net**: echtes Hilfefenster wie in GeoZeit und der
   Zeichensatz Tabelle (Text in `tools/help_de.txt`)
@@ -90,8 +90,10 @@ diese Version 1.1.
 
 Annahmen im Code:
 
-- Das Spiel-Menü trägt den Hinweis „Datei-Menü“ (Hint `0x4047`, wie das
-  Datei-Menü im Rechner 1.1), damit GeoWorks dort selbst „Beenden“ anhängt.
+- Ein eigenes Datei-Menü gibt es nicht. Mit dem Datei-Menü-Hint `0x4047`
+  benennt GeoWorks 1.28 das Menü in „Datei“ um (in GeoWorks geprüft); daher
+  trägt das Spiel-Menü nur den normalen Menü-Hint und es gibt keinen Punkt
+  „Verlassen“. Beendet wird über das Fenstermenü (Knopf links oben).
 - Der Zufallsstartwert wird direkt aus dem BIOS-Zähler `0040:006C` gelesen
   (GeoWorks 1 läuft im Real Mode).
 - Der Spielstand liegt wie bei Schnecke in beschreibbaren Variablen im

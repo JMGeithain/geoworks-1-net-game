@@ -105,8 +105,9 @@ my %H=(dlgh=>0x80,text=>0x82,texth=>0x84,txt=>0x86,crun=>0x88,cel=>0x8a,prun=>0x
 my $help_dir=dirname($out);
 # "Info ueber Net" (last item of the game menu) and the info dialog as in
 # BeispielApp 2.4 (taken over via Rechner 1.1, tools/postbuild.pl there).
-# There is no separate file menu: the game menu carries the file-menu hint,
-# so the UI adds "Beenden"/"Exit" to it.
+# There is no file menu. Tested in GeoWorks 1.28: with the file-menu hint
+# 0x4047 the UI renames the menu to "Datei" (and adds "Verlassen"), so the
+# game menu keeps the plain menu hint and its own name "Spiel"/"Game".
 my ($info,$info_m)=(0xa0,0xa2);
 my %I=(grp=>0xaa,dlg=>0xac,dlg_m=>0xae,dlg_h=>0xb0,
        iview=>0xb2,bar=>0xb4,bar_h=>0xb6,ok=>0xb8,ok_m=>0xba,ok_h=>0xbc);
@@ -127,8 +128,7 @@ my %chunks=(
     $view_h=>[$view,7],
     $filemenu=>[base(80,sibling=>[$fontmenu,SAME_BLOCK],child=>[$file_chunks[0][0],SAME_BLOCK],moniker=>$filemenu_m,hints=>$filemenu_hints).pack('C',2),3],
     $filemenu_m=>[moniker($T{game},0),2],
-    # 0x4047 = Motif file menu (as Rechner's Datei menu): the UI appends Exit.
-    $filemenu_hints=>[pack('v8',0x4005,4,0x4047,4,0x4006,4,0x4007,4),2],
+    $filemenu_hints=>[pack('vv',0x4005,4),2],
     $fontmenu=>[base(80,sibling=>[$hm,SAME_BLOCK],child=>[$font_chunks[0][0],SAME_BLOCK],moniker=>$fontmenu_m,hints=>$fontmenu_hints).pack('C',2),3],
     $fontmenu_m=>[moniker($T{size},0),2],
     $fontmenu_hints=>[pack('vv',0x4005,4),2]
