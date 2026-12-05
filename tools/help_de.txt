@@ -31,9 +31,8 @@ C und lassen sich nicht drehen. So kann man sichere Felder festhalten.
 B N: ein neues Spiel beginnen.
 
 H MENÜS UND KNÖPFE
-B Datei > Info über Net: Version, Herkunft der Spielidee, Copyright und
+B Spiel > Info über Net: Version, Herkunft der Spielidee, Copyright und
 C Lizenz. OK, Esc oder Enter schließen das Fenster.
-B Datei > Beenden: beendet das Spiel.
 B Spiel > Neues Spiel: mischt ein neues Netzwerk.
 B Spiel > Lösung zeigen: dreht alle Felder in die richtige Lage. Danach
 C ist das Spiel beendet.

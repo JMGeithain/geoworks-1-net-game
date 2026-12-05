@@ -103,13 +103,15 @@ my ($hm,$hm_m,$hm_hints,$ht,$ht_m)=(0x76,0x78,0x7a,0x7c,0x7e);
 my %H=(dlgh=>0x80,text=>0x82,texth=>0x84,txt=>0x86,crun=>0x88,cel=>0x8a,prun=>0x8c,pel=>0x8e,
        bar=>0x90,barh=>0x92,up=>0x94,upm=>0x96,dn=>0x98,dnm=>0x9a,cl=>0x9c,clm=>0x9e);
 my $help_dir=dirname($out);
-# Menu "Datei" with "Info ueber Net" and the info dialog as in BeispielApp 2.4
-# (taken over via Rechner 1.1, tools/postbuild.pl there).
+# "Info ueber Net" (last item of the game menu) and the info dialog as in
+# BeispielApp 2.4 (taken over via Rechner 1.1, tools/postbuild.pl there).
+# There is no separate file menu: the game menu carries the file-menu hint,
+# so the UI adds "Beenden"/"Exit" to it.
 my ($info,$info_m)=(0xa0,0xa2);
-my %I=(fm=>0xa6,fm_h=>0xa8,grp=>0xaa,dlg=>0xac,dlg_m=>0xae,dlg_h=>0xb0,
+my %I=(grp=>0xaa,dlg=>0xac,dlg_m=>0xae,dlg_h=>0xb0,
        iview=>0xb2,bar=>0xb4,bar_h=>0xb6,ok=>0xb8,ok_m=>0xba,ok_h=>0xbc);
 my $last_chunk=0xbc;   # D_DLG in app/net.nasm = $I{dlg}
-my $view=$mkview->([$I{fm},SAME_BLOCK]);
+my $view=$mkview->([$filemenu,SAME_BLOCK]);
 # Match Bounce.GEO's GVI attributes. The former 0xd010 value let this view
 # expand with the desktop and made the app appear maximized at startup.
 set16(\$view,0x2e,0x8000);
@@ -125,7 +127,8 @@ my %chunks=(
     $view_h=>[$view,7],
     $filemenu=>[base(80,sibling=>[$fontmenu,SAME_BLOCK],child=>[$file_chunks[0][0],SAME_BLOCK],moniker=>$filemenu_m,hints=>$filemenu_hints).pack('C',2),3],
     $filemenu_m=>[moniker($T{game},0),2],
-    $filemenu_hints=>[pack('vv',0x4005,4),2],
+    # 0x4047 = Motif file menu (as Rechner's Datei menu): the UI appends Exit.
+    $filemenu_hints=>[pack('v8',0x4005,4,0x4047,4,0x4006,4,0x4007,4),2],
     $fontmenu=>[base(80,sibling=>[$hm,SAME_BLOCK],child=>[$font_chunks[0][0],SAME_BLOCK],moniker=>$fontmenu_m,hints=>$fontmenu_hints).pack('C',2),3],
     $fontmenu_m=>[moniker($T{size},0),2],
     $fontmenu_hints=>[pack('vv',0x4005,4),2]
@@ -145,7 +148,7 @@ for my $i (0..$#tools) {
 for my $i (0..$#file_items) {
     my ($label,$msg,$mnemonic)=@{$file_items[$i]};
     my ($trigger,$mh)=@{$file_chunks[$i]};
-    my $sibling=$i<$#file_items ? [$file_chunks[$i+1][0],SAME_BLOCK] : [$filemenu|1,SAME_BLOCK];
+    my $sibling=$i<$#file_items ? [$file_chunks[$i+1][0],SAME_BLOCK] : [$info,SAME_BLOCK];
     $chunks{$trigger}=[base(68,sibling=>$sibling,moniker=>$mh,states=>0xc004).pack('vvv',0x22,0x1000|$vis_res,$msg),7];
     $chunks{$mh}=[moniker($label,$mnemonic),2];
 }
@@ -174,10 +177,8 @@ $chunks{$H{dn}}=[base(68,sibling=>[$H{cl},SAME_BLOCK],moniker=>$H{dnm}).pack('vv
 $chunks{$H{dnm}}=[moniker($T{down},0xff),2];
 $chunks{$H{cl}}=[base(68,sibling=>[$H{bar}|1,SAME_BLOCK],moniker=>$H{clm},states=>0xc080).pack('vvv',0,0,0),3];
 $chunks{$H{clm}}=[moniker($T{close},0xff),2];
-# File menu (hint 0x4047: Motif file menu; the UI adds "Exit" itself)
-$chunks{$I{fm}}=[base(80,sibling=>[$filemenu,SAME_BLOCK],child=>[$info,SAME_BLOCK],hints=>$I{fm_h}).pack('C',2),3];
-$chunks{$I{fm_h}}=[pack('v8',0x4005,4,0x4047,4,0x4006,4,0x4007,4),2];
-$chunks{$info}=[base(68,sibling=>[$I{fm}|1,SAME_BLOCK],moniker=>$info_m,states=>0xc004).pack('vvv',0,0x1000,0x0c03),7];
+# "Info ueber Net" goes to the process (MSG 0x0c03), not to the Vis object.
+$chunks{$info}=[base(68,sibling=>[$filemenu|1,SAME_BLOCK],moniker=>$info_m,states=>0xc004).pack('vvv',0,0x1000,0x0c03),7];
 $chunks{$info_m}=[moniker($T{info},0),2];
 # Info dialog: GenSummons in an invisible group; inside the GenView (output =
 # process, it draws text and logo) and the reply bar with "OK" (default

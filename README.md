@@ -11,13 +11,12 @@ wurde nicht übernommen.
 
 ## Neu in 1.2
 
-- **Datei ▸ Info über Net**: das Info-Fenster aus der BeispielApp 2.4, wie im
+- **Spiel ▸ Info über Net**: das Info-Fenster aus der BeispielApp 2.4, wie im
   Rechner 1.1 (echter Dialog, zentrierter Text, JME-Logo, OK-Knopf; Esc oder
   Enter schließen). Es zeigt Name, Version, die Herkunft der Spielidee,
   Copyright, Lizenz und den Build. Das Fenster ist mit 300 × 262 Punkten
   etwas größer als in der BeispielApp, damit „Simon Tatham's Portable Puzzle
-  Collection“ in eine Zeile passt. Die alte Info-Seite im Spielfeld und der
-  Punkt „Info“ im Spiel-Menü entfallen.
+  Collection“ in eine Zeile passt. Die alte Info-Seite im Spielfeld entfällt.
 - **Englische Ausgabe „NET-Game“** (`NETGAME.GEO`, Token `NETE`, Geode-Name
   `netgame`): Menüs, Knopfleiste, Anzeige rechts, Info-Fenster und Hilfe auf
   Englisch. Beide Ausgaben können nebeneinander installiert sein.
@@ -45,8 +44,8 @@ Schleifen, keine offenen Enden und keine Kreuzungsstücke.
 
 Native GeoWorks-Menüs:
 
-- **Datei**: Info über Net, Beenden
-- **Spiel**: Neues Spiel, Lösung zeigen, Alle Sperren aufheben
+- **Spiel**: Neues Spiel, Lösung zeigen, Alle Sperren aufheben, Info über
+  Net, Beenden (kein eigenes Datei-Menü)
 - **Größe**: 5 × 5, 7 × 7 (Start), 9 × 9, 11 × 11, 13 × 13
 - **Hilfe ▸ Hilfe zu Net**: echtes Hilfefenster wie in GeoZeit und der
   Zeichensatz Tabelle (Text in `tools/help_de.txt`)
@@ -91,6 +90,8 @@ diese Version 1.1.
 
 Annahmen im Code:
 
+- Das Spiel-Menü trägt den Hinweis „Datei-Menü“ (Hint `0x4047`, wie das
+  Datei-Menü im Rechner 1.1), damit GeoWorks dort selbst „Beenden“ anhängt.
 - Der Zufallsstartwert wird direkt aus dem BIOS-Zähler `0040:006C` gelesen
   (GeoWorks 1 läuft im Real Mode).
 - Der Spielstand liegt wie bei Schnecke in beschreibbaren Variablen im

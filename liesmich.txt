@@ -33,8 +33,8 @@ STEUERUNG
   N                      neues Spiel
 
 MENUES
-  Datei   Info ueber Net (OK, Esc oder Enter schliessen), Beenden
-  Spiel   Neues Spiel, Loesung zeigen, Alle Sperren aufheben
+  Spiel   Neues Spiel, Loesung zeigen, Alle Sperren aufheben,
+          Info ueber Net (OK, Esc oder Enter schliessen), Beenden
   Groesse 5 x 5, 7 x 7, 9 x 9, 11 x 11, 13 x 13
   Hilfe   Hilfe zu Net (Hilfefenster mit Bildlaufleiste)
 

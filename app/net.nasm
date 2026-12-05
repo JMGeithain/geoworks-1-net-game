@@ -131,7 +131,7 @@ view_closed:
  retf
 
 ; ---------------------------------------------------------------- info dialog
-; Datei > Info ueber Net: a real GenSummons (built in tools/postbuild.pl) with a
+; Spiel > Info ueber Net: a real GenSummons (built in tools/postbuild.pl) with a
 ; GenView of fixed size (INFO_W x INFO_H). Its output is the process, which
 ; draws name, version, JME logo and copyright, each line centred by the
 ; Berkeley widths. Below it "OK"; ESC triggers "OK" (moniker byte 0xFE),

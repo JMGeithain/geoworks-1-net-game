@@ -29,9 +29,8 @@ C rotated. This keeps tiles you are sure about in place.
 B N: start a new game.
 
 H MENUS AND BUTTONS
-B File > About NET-Game: version, origin of the game idea, copyright
+B Game > About NET-Game: version, origin of the game idea, copyright
 C and licence. OK, Esc or Enter close the window.
-B File > Exit: quits the game.
 B Game > New Game: shuffles a new network.
 B Game > Show Solution: turns all tiles into the right position. The
 C game is over after that.
