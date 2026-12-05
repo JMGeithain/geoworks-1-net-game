@@ -32,13 +32,14 @@ elems = [  # (offset, size, colour)
     (0x4e, 12, BLUE), (0x60, 12, BLACK), (0x72, 12, BLACK)]
 P_TITLE, P_HEAD, P_TEXT, P_SHORT, P_BULLET = 0x13, 0x0d, 0x0f, 0x11, 0x12
 
-paras = [(P_TITLE, E_TITLE, 'Net – Hilfe')]
+LANG = os.environ.get('NET_LANG', 'de')
+paras = [(P_TITLE, E_TITLE, 'NET-Game – Help' if LANG == 'en' else 'Net – Hilfe')]
 cur = None
 def flush():
     global cur
     if cur: paras.append(cur)
     cur = None
-for line in open(os.path.join(here, 'help_de.txt'), encoding='utf-8'):
+for line in open(os.path.join(here, 'help_%s.txt' % LANG), encoding='utf-8'):
     line = line.rstrip('\n')
     if line.startswith('#'): continue
     if not line.strip():

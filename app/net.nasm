@@ -1,6 +1,8 @@
 ; SPDX-License-Identifier: Apache-2.0
 ; Copyright 2026 Johannes Möller, Syhra
 ; Net for the Ensemble 1.2 / GeoWorks 1.28 profile.
+; Language: lang.inc is empty for German (Net) and holds "%define LANG_EN 1"
+; for the English edition (NET-Game); build.sh writes it.
 ; Game idea: "Net" from Simon Tatham's Portable Puzzle Collection.
 ; This is an independent 8086 implementation; no code was taken over.
 ;
@@ -20,6 +22,7 @@
 ;  * As in Snake, the code resource is writable and stays resident, so the
 ;    game state lives in CS-relative variables at the end of this file.
 %include "ensemble12.inc"
+%include "lang.inc"
 %define PROCESS_CLASS 0x40
 %define FONT_TITLE 0x0202           ; Berkeley
 %define FONT_UI    0x0A00           ; Bison
@@ -47,6 +50,17 @@
 %define V_ODS     0xC0
 %define V_OSI     0xC2
 %define VIS_CLASS 0x100
+; Info dialog (BeispielApp 2.4 / Rechner 1.1): the process draws into the view
+%define V_FW   0xC4            ; size of the info view while drawing
+%define V_FH   0xC6
+%define V_WTAB 0xC8            ; Berkeley width table of the current size
+%define V_INFO 0xCA            ; 1 = info dialog open
+%define UI_RES   3             ; interface block
+%define D_DLG    0xac          ; GenSummons "Info ueber Net" (tools/postbuild.pl)
+%define INFO_W   300           ; drawing area of the dialog, see postbuild.pl
+%define INFO_H   262
+%define FONT_BERK 0x0202       ; Berkeley
+%define C_DLG    7             ; dialog grey (Motif)
 %define VIS_RES   11
 %define VIS_CHUNK 0x22
 
@@ -69,16 +83,20 @@ G1_METHOD 0x0a01, app_open
 G1_METHOD 0x0a03, app_close
 G1_METHOD 0x0004, meta_attach
 G1_METHOD 0x0057, view_closed
+G1_METHOD 0x0049, info_exposed
+G1_METHOD 0x007b, info_kbd
+G1_METHOD 0x0c03, info_menu
+G1_METHOD 0x0c04, info_ok
 vis_class_table:
  db 'G1VISCLS'
- dw 16
+ dw 15
  dw 0x2071,0x0049,0x007b,0x00c3,0x00c5,0x00c7,0x00c9
  dw 0x0c10,0x0c11,0x0c12,0x0c13,0x0c14
- dw 0x0c20,0x0c21,0x0c22,0x0c24
+ dw 0x0c20,0x0c21,0x0c24
  dw vis_draw,vis_exposed,vis_kbd_char,vis_start_select
  dw vis_button_c5,vis_button_c7,vis_button_c9
  dw size_5,size_7,size_9,size_11,size_13
- dw choose_new,choose_solve,choose_info,choose_unlock
+ dw choose_new,choose_solve,choose_unlock
 
 app_open:
  push es
@@ -97,11 +115,294 @@ meta_attach:
  KCALL 489
  retf
 
+; The info view also outputs to the process and reports its closing here.
+; While the info dialog is open (V_INFO=1) the message belongs to it and the
+; board stays drawable (as in Rechner 1.1).
 view_closed:
+ cmp word [V_INFO],0
+ je .main
+ mov word [V_INFO],0
+ jmp .super
+.main:
  mov word [V_WIN],0
+.super:
  mov di,PROCESS_CLASS
  KCALL 489
  retf
+
+; ---------------------------------------------------------------- info dialog
+; Datei > Info ueber Net: a real GenSummons (built in tools/postbuild.pl) with a
+; GenView of fixed size (INFO_W x INFO_H). Its output is the process, which
+; draws name, version, JME logo and copyright, each line centred by the
+; Berkeley widths. Below it "OK"; ESC triggers "OK" (moniker byte 0xFE),
+; additionally info_kbd. The board view outputs to the Vis object, so
+; MSG 0x0049 and 0x007b reach the process only from the info view.
+; Taken over from BeispielApp 2.4 via Rechner 1.1.
+info_menu:
+ mov word [V_INFO],1
+ mov ax,0x4197                    ; MSG_GEN_INTERACTION_INITIATE
+ mov si,D_DLG
+ call info_ui_call
+ retf
+
+info_ok:
+ retf                             ; view_closed clears V_INFO
+
+info_kbd:
+ test dl,0x81                     ; let releases / state keys pass
+ jnz .pass
+ cmp cl,0x1b                      ; ESC
+ jne .pass
+ cmp word [V_INFO],1
+ jne .pass
+ mov ax,0x419a                    ; MSG_GEN_INTERACTION_DISMISS
+ mov si,D_DLG
+ call info_ui_call
+ retf
+.pass:
+ mov di,PROCESS_CLASS
+ KCALL 489
+ retf
+
+; AX message, SI chunk in the interface block
+info_ui_call:
+ push bx
+ push di
+ push ax
+ mov bx,UI_RES
+ KCALL 150                        ; GeodeGetResourceHandle
+ pop ax
+ mov di,0x80c0
+ KCALL 169                        ; ObjMessage (call)
+ pop di
+ pop bx
+ ret
+
+info_exposed:
+ mov di,cx
+ KCALL 211                        ; GrCreateState
+ KCALL 446                        ; GrBeginUpdate
+ call info_bounds
+ call info_paint
+ KCALL 447                        ; GrEndUpdate
+ KCALL 212                        ; GrDestroyState
+ retf
+
+; DI = gstate: size to V_FW/V_FH, origin to the visible corner
+info_bounds:
+ push di
+ KCALL 440                        ; GrGetWinBounds
+ pop di
+ push ax
+ push bx
+ push cx
+ push dx
+ mov si,ax
+ or si,bx
+ jz .not
+ mov dx,ax
+ xor cx,cx
+ xor ax,ax
+ push di
+ KCALL 310                        ; GrApplyTranslation
+ pop di
+.not:
+ pop dx
+ pop cx
+ pop bx
+ pop ax
+ sub cx,ax
+ sub dx,bx
+ inc cx
+ inc dx
+ mov [V_FW],cx
+ mov [V_FH],dx
+ ret
+
+; Lines from info_tab: size, y, text (0 = end, size 1 = logo)
+info_paint:
+ mov al,C_DLG
+ push di
+ xor ah,ah
+ KCALL 355                        ; GrSetAreaColor
+ pop di
+ xor ax,ax
+ xor bx,bx
+ mov cx,[V_FW]
+ mov dx,[V_FH]
+ push di
+ KCALL 336                        ; GrFillRect
+ pop di
+ mov al,0                         ; black
+ push di
+ xor ah,ah
+ KCALL 359                        ; GrSetTextColor
+ pop di
+ mov si,info_tab
+.l:
+ mov al,[cs:si]
+ or al,al
+ jz .d
+ mov bx,[cs:si+1]
+ add si,3
+ cmp al,1
+ je .logo
+ xor ah,ah
+ push si
+ push bx
+ call info_font
+ pop bx
+ pop si
+ call info_center
+.skip:
+ mov al,[cs:si]                   ; behind the NUL
+ inc si
+ or al,al
+ jnz .skip
+ jmp .l
+.logo:
+ push si
+ mov ax,[V_FW]
+ sub ax,72
+ sar ax,1
+ push di
+ push ds
+ push cs
+ pop ds
+ mov si,logo_bmp
+ xor dx,dx                        ; no callback
+ xor cx,cx
+ KCALL 326                        ; GrDrawBitmap
+ pop ds
+ pop di
+ pop si
+ jmp .l
+.d:
+ ret
+
+; AX = point size (10 or 12), plain style
+info_font:
+ push di
+ mov bx,bw10
+ cmp ax,12
+ jb .t
+ mov bx,bw12
+.t:
+ mov [V_WTAB],bx
+ mov dx,ax
+ mov cx,FONT_BERK
+ xor ah,ah
+ KCALL 366                        ; GrSetFont
+ pop di
+ push di
+ xor al,al
+ mov ah,0xff
+ KCALL 362                        ; GrSetTextStyle: all styles off
+ pop di
+ ret
+
+; CS:SI NUL text centred horizontally in line BX
+info_center:
+ push bx
+ xor dx,dx                        ; width in pixels
+ push si
+.w:
+ mov al,[cs:si]
+ or al,al
+ jz .e
+ inc si
+ sub al,0x20
+ jb .w
+ xor ah,ah
+ mov bx,ax
+ add bx,[V_WTAB]
+ mov al,[cs:bx]
+ add dx,ax
+ jmp .w
+.e:
+ pop si
+ pop bx
+ mov ax,[V_FW]
+ sub ax,dx
+ sar ax,1
+ jns .x
+ xor ax,ax
+.x:
+ push di
+ push si
+ push ds
+ push cs
+ pop ds
+ xor cx,cx
+ KCALL 330                        ; GrDrawText
+ pop ds
+ pop si
+ pop di
+ ret
+
+; size, y, text  (GEOS charset: 0x9A o-umlaut, 0x9F u-umlaut, 0xA9 copyright,
+; 0xE3/0xD2 German quotes)
+info_tab:
+%ifdef LANG_EN
+ db 12
+ dw 6
+ db 'NET-Game',0
+%else
+ db 12
+ dw 6
+ db 'Net',0
+%endif
+ db 12
+ dw 24
+ db 'Version 1.2',0
+ db 1                             ; logo 72x72, no text
+ dw 46
+%ifdef LANG_EN
+ db 10
+ dw 126
+ db 'Puzzle game after "Net" from',0
+ db 10
+ dw 140
+ db "Simon Tatham's Portable Puzzle Collection",0
+ db 10
+ dw 154
+ db 'Own implementation in 8086 assembler',0
+ db 10
+ dw 168
+ db 'for GeoWorks 1.*',0
+%else
+ db 10
+ dw 126
+ db 'Denkspiel nach ',0xE3,'Net',0xD2,' aus',0
+ db 10
+ dw 140
+ db "Simon Tatham's Portable Puzzle Collection",0
+ db 10
+ dw 154
+ db 'Eigene Umsetzung in 8086-Assembler',0
+ db 10
+ dw 168
+ db 'f',0x9F,'r GeoWorks 1.*',0
+%endif
+ db 12
+ dw 190
+ db '2026 ',0xA9,' by M',0x9A,'llerjaner',0
+ db 12
+ dw 208
+ db 'Johannes M',0x9A,'ller, Syhra',0
+%ifdef LANG_EN
+ db 10
+ dw 228
+ db 'Apache License 2.0',0
+%else
+ db 10
+ dw 228
+ db 'Apache-Lizenz 2.0',0
+%endif
+ db 10
+ dw 242
+ db 'Build: 20261205-NET3',0
+ db 0
 
 ; ---------------------------------------------------------------- menus
 size_5:
@@ -125,7 +426,6 @@ size_13:
  mov byte [cs:sizeidx],4
 size_changed:
 choose_new_body:
- mov byte [cs:panel],0
  call new_game
  call redraw
  jmp vis_ret
@@ -136,14 +436,7 @@ choose_new:
 
 choose_solve:
  VIS_ENTER
- mov byte [cs:panel],0
  call show_solution
- call redraw
- jmp vis_ret
-
-choose_info:
- VIS_ENTER
- xor byte [cs:panel],1
  call redraw
  jmp vis_ret
 
@@ -191,21 +484,6 @@ vis_kbd_char:
  VIS_ENTER
  test dl,0x81                    ; ignore key releases (see Snake)
  jnz .pass
- cmp byte [cs:panel],0
- je .board
- cmp ch,0xff
- je .pass
- cmp cl,27
- je .back
- cmp cl,' '
- je .back
- cmp cl,13
- je .back
- jmp .pass
-.back:
- mov byte [cs:panel],0
- jmp .redraw
-.board:
  cmp ch,0xff
  jne .ascii
  cmp cl,0x90
@@ -311,11 +589,6 @@ vis_button_c9:
 mouse_right:
  mov byte [cs:mdir],0
 mouse_common:
- cmp byte [cs:panel],0
- je .board
- mov byte [cs:panel],0
- jmp .redraw
-.board:
  sub cx,OX
  jl .done
  sub dx,OY
@@ -808,10 +1081,6 @@ paint:
  mov ax,C_WHITE
  call set_area
  FILL 0,0,VIEW_W,VIEW_H
- cmp byte [cs:panel],0
- je .board
- jmp paint_info
-.board:
  mov ax,C_BLACK
  call set_text_color
  call big_font
@@ -1179,37 +1448,6 @@ paint_panel:
 .hints_done:
  ret
 
-paint_info:
- mov ax,C_BLACK
- call set_text_color
- call big_font
- mov ax,24
- mov bx,40
- mov si,info_title
- mov cx,info_title_end-info_title
- call draw_text
- call ui_font
- mov bx,84
- mov si,info_lines
-.line:
- xor cx,cx
- mov cl,[cs:si]
- jcxz .done
- inc si
- mov ax,24
- push si
- push cx
- push bx
- call draw_text
- pop bx
- pop cx
- pop si
- add si,cx
- add bx,22
- jmp .line
-.done:
- ret
-
 ; ---------------------------------------------------------------- data
 ; Strings use the GEOS character set (ä 8A, ö 9A, ü 9F, ß A7).
 ; LINE stores a length byte in front of the text; a 0 byte ends a list.
@@ -1219,6 +1457,37 @@ paint_info:
 %%e:
 %endmacro
 
+%ifdef LANG_EN
+title: db 'NET-Game'
+title_end:
+s_size: db 'Size: '
+s_size_end:
+s_x: db ' x '
+s_x_end:
+s_moves: db 'Moves: '
+s_moves_end:
+s_conn: db 'Connected: '
+s_conn_end:
+s_of: db ' of '
+s_of_end:
+s_mouse: db 'Mouse message: '
+s_mouse_end:
+s_won: db 'Solved!'
+s_won_end:
+s_shown: db 'Solution'
+s_shown_end:
+hints:
+ LINE 'Left click: rotate anticlockwise'
+ LINE 'Right click: rotate clockwise'
+ LINE 'Arrow keys: select a tile'
+ LINE 'Space or D: rotate clockwise'
+ LINE 'A: rotate anticlockwise'
+ LINE 'L: lock / unlock a tile'
+ LINE 'N: new game'
+ LINE 'Goal: connect every tile'
+ LINE 'to the server (blue).'
+ db 0
+%else
 title: db 'Net'
 title_end:
 s_size: db 'Gr',0x9A,0xA7,'e: '
@@ -1248,17 +1517,7 @@ hints:
  LINE 'Ziel: jedes Feld mit dem'
  LINE 'Server (blau) verbinden.'
  db 0
-info_title: db 'Net 1.1'
-info_title_end:
-info_lines:
- LINE 'f',0x9F,'r GeoWorks 1.*'
- LINE "Spielidee: Net aus Simon Tatham's"
- LINE 'Portable Puzzle Collection'
- LINE '2026 (c) Johannes M',0x9A,'ller, Syhra'
- LINE 'Apache-Lizenz 2.0'
- LINE 'Build: 20261130-NET2'
- LINE 'Klick oder Esc: zur',0x9F,'ck zum Spiel'
- db 0
+%endif
 
 tab_size:  db 5, 7, 9, 11, 13
 tab_cell:  db 56, 40, 31, 25, 21
@@ -1275,7 +1534,6 @@ seed:     dw 0x1234
 sizeidx:  db 1
 gsize:    db 7
 inited:   db 0
-panel:    db 0
 won:      db 0
 shown:    db 0
 curvis:   db 0
@@ -1321,4 +1579,6 @@ tiles:    times MAXNN db 0
 sol:      times MAXNN db 0
 lit:      times MAXNN db 0
 queue:    times MAXNN db 0
+%include "berkwidth.inc"
+%include "logo.inc"
 G1_FINISH

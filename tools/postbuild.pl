@@ -7,8 +7,23 @@ use PCGEOS::Geos1::Writer qw(build_geode);
 use PCGEOS::Ensemble12::Objects qw(object_block text_moniker SAME_BLOCK);
 use File::Basename qw(dirname);
 
-my ($in, $out, $icon_dir, $w, $h) = @ARGV;
-die "usage: postbuild.pl input.geo output.geo icon_dir width height\n" unless $h;
+my ($in, $out, $icon_dir, $w, $h, $lang) = @ARGV;
+die "usage: postbuild.pl input.geo output.geo icon_dir width height [de|en]\n" unless $h;
+$lang //= 'de';
+# Visible texts of menus and dialogs (GEOS charset: \x9a o-umlaut, \x9f
+# u-umlaut, \xa7 sz). Mnemonic = position of the underlined letter.
+my %T = $lang eq 'en' ? (
+    game=>'Game', newgame=>'New Game', solve=>'Show Solution', unlock=>'Unlock All',
+    size=>'Size', help=>'Help', helpitem=>'NET-Game Help', up=>'Page Up', down=>'Page Down',
+    close=>'Close', info=>'About NET-Game',
+) : (
+    game=>'Spiel', newgame=>'Neues Spiel', solve=>"L\x9asung zeigen", unlock=>'Alle Sperren aufheben',
+    size=>"Gr\x9a\xa7e", help=>'Hilfe', helpitem=>'Hilfe zu Net', up=>'Seite hoch', down=>'Seite runter',
+    close=>"Schlie\xa7en", info=>"Info \x9fber Net",
+);
+# Info dialog: size of the drawing area - must match INFO_W/INFO_H in
+# app/net.nasm.
+my ($info_w,$info_h)=(300,262);
 sub slurp { open my $f, '<:raw', $_[0] or die "$_[0]: $!"; local $/; <$f> }
 sub set16 { my ($r,$at,$v)=@_; substr($$r,$at,2)=pack('v',$v) }
 sub base {
@@ -25,7 +40,7 @@ my @res = map {{ data=>$_->{data}, flags=>$_->{flags},
 die "expected the 5 ensemble12 resources\n" unless @res == 5;
 
 my $nm = ord(substr($res[1]{data},0x46,1));
-die "process methods overlap the application data\n" if 0x52+6*$nm > 0xC0;
+die "process methods overlap the application data\n" if 0x52+6*$nm > 0xAE;
 my $code = $res[2]{data};
 my $vt = index($code,'G1VISCLS');
 die "G1VISCLS table missing\n" if $vt < 0;
@@ -53,10 +68,11 @@ my $vis_res=11; # resources 5 through 10 are the six app icon monikers
 my $primary=base(88,sibling=>[$app_h|1,0x1004],child=>[$view_h,SAME_BLOCK],moniker=>$title_h)."\0" x 5;
 set16(\$primary,0x1c,0x22); set16(\$primary,0x1e,0x80);
 my $mkview=sub {
-    my $sib=shift;
+    my ($sib,$vw,$vh)=@_;
+    $vw//=$w; $vh//=$h;
     my $v=base(75,sibling=>$sib); $v.="\0" x (71-length($v));
-    my %f=(0x20=>1,0x24=>1,0x2a=>15,0x2e=>0x8000,0x32=>$w,0x34=>$h,
-      0x36=>$w,0x38=>$h,0x3a=>10,0x3c=>10,0x3e=>20,0x40=>15,0x44=>0x1000);
+    my %f=(0x20=>1,0x24=>1,0x2a=>15,0x2e=>0x8000,0x32=>$vw,0x34=>$vh,
+      0x36=>$vw,0x38=>$vh,0x3a=>10,0x3c=>10,0x3e=>20,0x40=>15,0x44=>0x1000);
     set16(\$v,$_,$f{$_}) for keys %f;
     substr($v,0x46,1)=pack('C',1);
     return $v;
@@ -70,8 +86,7 @@ die "interface block differs from the SDK output\n" unless $check eq $res[3]{dat
 
 my ($filemenu,$filemenu_m,$filemenu_hints)=(0x2a,0x2c,0x2e);
 # Menu "Spiel": the actions go to the custom VisContent object.
-my @file_items=(['Neues Spiel',0x0c20,0],["L\x9asung zeigen",0x0c21,0],
-                ['Alle Sperren aufheben',0x0c24,0],['Info',0x0c22,0]);
+my @file_items=([$T{newgame},0x0c20,0],[$T{solve},0x0c21,0],[$T{unlock},0x0c24,0]);
 my @file_chunks=map { [0x30+$_*4,0x32+$_*4] } 0..$#file_items;
 my ($fontmenu,$fontmenu_m,$fontmenu_hints)=(0x44,0x46,0x48);
 # Menu "Groesse": board sizes 5x5 to 13x13, each starts a new game.
@@ -88,7 +103,13 @@ my ($hm,$hm_m,$hm_hints,$ht,$ht_m)=(0x76,0x78,0x7a,0x7c,0x7e);
 my %H=(dlgh=>0x80,text=>0x82,texth=>0x84,txt=>0x86,crun=>0x88,cel=>0x8a,prun=>0x8c,pel=>0x8e,
        bar=>0x90,barh=>0x92,up=>0x94,upm=>0x96,dn=>0x98,dnm=>0x9a,cl=>0x9c,clm=>0x9e);
 my $help_dir=dirname($out);
-my $view=$mkview->([$filemenu,SAME_BLOCK]);
+# Menu "Datei" with "Info ueber Net" and the info dialog as in BeispielApp 2.4
+# (taken over via Rechner 1.1, tools/postbuild.pl there).
+my ($info,$info_m)=(0xa0,0xa2);
+my %I=(fm=>0xa6,fm_h=>0xa8,grp=>0xaa,dlg=>0xac,dlg_m=>0xae,dlg_h=>0xb0,
+       iview=>0xb2,bar=>0xb4,bar_h=>0xb6,ok=>0xb8,ok_m=>0xba,ok_h=>0xbc);
+my $last_chunk=0xbc;   # D_DLG in app/net.nasm = $I{dlg}
+my $view=$mkview->([$I{fm},SAME_BLOCK]);
 # Match Bounce.GEO's GVI attributes. The former 0xd010 value let this view
 # expand with the desktop and made the app appear maximized at startup.
 set16(\$view,0x2e,0x8000);
@@ -103,16 +124,16 @@ my %chunks=(
     $title_h=>[text_moniker($g->{long_name}),2],
     $view_h=>[$view,7],
     $filemenu=>[base(80,sibling=>[$fontmenu,SAME_BLOCK],child=>[$file_chunks[0][0],SAME_BLOCK],moniker=>$filemenu_m,hints=>$filemenu_hints).pack('C',2),3],
-    $filemenu_m=>[moniker('Spiel',0),2],
+    $filemenu_m=>[moniker($T{game},0),2],
     $filemenu_hints=>[pack('vv',0x4005,4),2],
     $fontmenu=>[base(80,sibling=>[$hm,SAME_BLOCK],child=>[$font_chunks[0][0],SAME_BLOCK],moniker=>$fontmenu_m,hints=>$fontmenu_hints).pack('C',2),3],
-    $fontmenu_m=>[moniker("Gr\x9a\xa7e",0),2],
+    $fontmenu_m=>[moniker($T{size},0),2],
     $fontmenu_hints=>[pack('vv',0x4005,4),2]
 );
 # A real GEOS toolbar, with native GenTrigger buttons. GeoZeit uses the same
 # GenInteraction/GenTrigger pattern rather than drawing button-looking text.
-my @tools=(['Neues Spiel',0x0c20],["L\x9asung zeigen",0x0c21]);
-$chunks{$tb}=[base(80,sibling=>[$primary_h|1,SAME_BLOCK],child=>[0x68,SAME_BLOCK],hints=>$tb_hints).pack('C',2),3];
+my @tools=([$T{newgame},0x0c20],[$T{solve},0x0c21]);
+$chunks{$tb}=[base(80,sibling=>[$I{grp},SAME_BLOCK],child=>[0x68,SAME_BLOCK],hints=>$tb_hints).pack('C',2),3];
 $chunks{$tb_hints}=[pack('vv',0x402b,4),2];
 for my $i (0..$#tools) {
     my ($label,$msg)=@{$tools[$i]};
@@ -137,10 +158,10 @@ for my $i (0..$#font_items) {
     $chunks{$mh}=[moniker($label,$i<3 ? 0 : 0xff),2];
 }
 $chunks{$hm}=[base(80,sibling=>[$tb,SAME_BLOCK],child=>[$ht,SAME_BLOCK],moniker=>$hm_m,hints=>$hm_hints).pack('C',2),3];
-$chunks{$hm_m}=[moniker('Hilfe',0),2];
+$chunks{$hm_m}=[moniker($T{help},0),2];
 $chunks{$hm_hints}=[pack('vv',0x4005,4),2];
 $chunks{$ht}=[base(80,sibling=>[$hm|1,SAME_BLOCK],child=>[$H{text},SAME_BLOCK],moniker=>$ht_m,hints=>$H{dlgh}).pack('C',0x42),3];
-$chunks{$ht_m}=[moniker('Hilfe zu Net',0),2];
+$chunks{$ht_m}=[moniker($T{helpitem},0),2];
 $chunks{$H{dlgh}}=[pack('v8',0x4041,0x10,0x10c7,0x1081,0,0,0x8300,0x8300),2];
 $chunks{$H{text}}=[base(85,sibling=>[$H{bar},SAME_BLOCK],hints=>$H{texth}).pack('v10',$H{txt},$H{crun},$H{prun},0,0,0x00c2,0xffff,0,0x01c0,16).pack('CC',0x22,0xc2),3];
 $chunks{$H{texth}}=[pack('v4',0x4200,8,0x600f,0),2];
@@ -148,15 +169,34 @@ $chunks{$H{$_}}=[slurp("$help_dir/help_$_.bin"),2] for qw(txt crun cel prun pel)
 $chunks{$H{bar}}=[base(80,sibling=>[$ht|1,SAME_BLOCK],child=>[$H{up},SAME_BLOCK],hints=>$H{barh}).pack('C',0x82),3];
 $chunks{$H{barh}}=[pack('vv',0x4042,4),2];
 $chunks{$H{up}}=[base(68,sibling=>[$H{dn},SAME_BLOCK],moniker=>$H{upm}).pack('vvv',$H{text},SAME_BLOCK,0x226b),3];
-$chunks{$H{upm}}=[moniker('Seite hoch',0xff),2];
+$chunks{$H{upm}}=[moniker($T{up},0xff),2];
 $chunks{$H{dn}}=[base(68,sibling=>[$H{cl},SAME_BLOCK],moniker=>$H{dnm}).pack('vvv',$H{text},SAME_BLOCK,0x226c),3];
-$chunks{$H{dnm}}=[moniker('Seite runter',0xff),2];
+$chunks{$H{dnm}}=[moniker($T{down},0xff),2];
 $chunks{$H{cl}}=[base(68,sibling=>[$H{bar}|1,SAME_BLOCK],moniker=>$H{clm},states=>0xc080).pack('vvv',0,0,0),3];
-$chunks{$H{clm}}=[moniker("Schlie\xa7en",0xff),2];
+$chunks{$H{clm}}=[moniker($T{close},0xff),2];
+# File menu (hint 0x4047: Motif file menu; the UI adds "Exit" itself)
+$chunks{$I{fm}}=[base(80,sibling=>[$filemenu,SAME_BLOCK],child=>[$info,SAME_BLOCK],hints=>$I{fm_h}).pack('C',2),3];
+$chunks{$I{fm_h}}=[pack('v8',0x4005,4,0x4047,4,0x4006,4,0x4007,4),2];
+$chunks{$info}=[base(68,sibling=>[$I{fm}|1,SAME_BLOCK],moniker=>$info_m,states=>0xc004).pack('vvv',0,0x1000,0x0c03),7];
+$chunks{$info_m}=[moniker($T{info},0),2];
+# Info dialog: GenSummons in an invisible group; inside the GenView (output =
+# process, it draws text and logo) and the reply bar with "OK" (default
+# button; moniker byte 0xFE = cancel button: ESC triggers it).
+$chunks{$I{grp}}=[base(80,sibling=>[$primary_h|1,SAME_BLOCK],child=>[$I{dlg},SAME_BLOCK]).pack('C',0x0c),3];
+$chunks{$I{dlg}}=[base(84,sibling=>[$I{grp}|1,SAME_BLOCK],child=>[$I{iview},SAME_BLOCK],moniker=>$I{dlg_m},hints=>$I{dlg_h}).pack('C12',0x62,(0)x10,0x80),3];
+$chunks{$I{dlg_m}}=[moniker($T{info},0xff),2];
+$chunks{$I{dlg_h}}=[pack('v4',0x401d,4,0x402a,4),2];
+$chunks{$I{iview}}=[$mkview->([$I{bar},SAME_BLOCK],$info_w,$info_h),7];
+$chunks{$I{bar}}=[base(80,sibling=>[$I{dlg}|1,SAME_BLOCK],child=>[$I{ok},SAME_BLOCK],hints=>$I{bar_h}).pack('C',0x02),3];
+$chunks{$I{bar_h}}=[pack('vv',0x4042,4),2];
+$chunks{$I{ok}}=[base(68,sibling=>[$I{bar}|1,SAME_BLOCK],moniker=>$I{ok_m},accel=>0x0f1b,hints=>$I{ok_h},states=>0xc080).pack('vvv',0,0x1000,0x0c04),7];
+$chunks{$I{ok_m}}=[moniker('OK',0xfe),2];
+$chunks{$I{ok_h}}=[pack('vv',0x4003,4),2];
+die "help chunks overlap the info dialog\n" if $H{clm}>=$info;
 die "game menu chunks overlap the size menu\n" if $file_chunks[-1][1]>=$fontmenu;
 die "size menu chunks overlap the toolbar\n" if $font_chunks[-1][1]>=0x68;
 $chunks{$view_h}[0]=$view;
-my $chunk_count=($H{clm}+2-0x20)/2;
+my $chunk_count=($last_chunk+2-0x20)/2;
 $chunk_count++ if $chunk_count%2;
 $res[3]{data}=object_block(3,\%chunks,$chunk_count);
 

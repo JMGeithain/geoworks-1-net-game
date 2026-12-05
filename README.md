@@ -1,4 +1,6 @@
-# Net für GeoWorks 1
+# Net für GeoWorks 1 – Version 1.2
+
+*English edition: **NET-Game** (`NETGAME.GEO`), see [readme.txt](readme.txt).*
 
 Denkspiel nach der Idee von **Net** aus
 [Simon Tatham's Portable Puzzle Collection](https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html),
@@ -6,6 +8,19 @@ als native 8086-Anwendung für das Ensemble-1.2-Profil des
 [PC/GEOS 1 SDK](https://github.com/dnesbitt142/pcgeos-1-sdk-v2)
 (GeoWorks 1.28). Es ist eine eigene Umsetzung; Code aus der Puzzle Collection
 wurde nicht übernommen.
+
+## Neu in 1.2
+
+- **Datei ▸ Info über Net**: das Info-Fenster aus der BeispielApp 2.4, wie im
+  Rechner 1.1 (echter Dialog, zentrierter Text, JME-Logo, OK-Knopf; Esc oder
+  Enter schließen). Es zeigt Name, Version, die Herkunft der Spielidee,
+  Copyright, Lizenz und den Build. Das Fenster ist mit 300 × 262 Punkten
+  etwas größer als in der BeispielApp, damit „Simon Tatham's Portable Puzzle
+  Collection“ in eine Zeile passt. Die alte Info-Seite im Spielfeld und der
+  Punkt „Info“ im Spiel-Menü entfallen.
+- **Englische Ausgabe „NET-Game“** (`NETGAME.GEO`, Token `NETE`, Geode-Name
+  `netgame`): Menüs, Knopfleiste, Anzeige rechts, Info-Fenster und Hilfe auf
+  Englisch. Beide Ausgaben können nebeneinander installiert sein.
 
 ## Spielregeln
 
@@ -30,7 +45,8 @@ Schleifen, keine offenen Enden und keine Kreuzungsstücke.
 
 Native GeoWorks-Menüs:
 
-- **Spiel**: Neues Spiel, Lösung zeigen, Alle Sperren aufheben, Info
+- **Datei**: Info über Net, Beenden
+- **Spiel**: Neues Spiel, Lösung zeigen, Alle Sperren aufheben
 - **Größe**: 5 × 5, 7 × 7 (Start), 9 × 9, 11 × 11, 13 × 13
 - **Hilfe ▸ Hilfe zu Net**: echtes Hilfefenster wie in GeoZeit und der
   Zeichensatz Tabelle (Text in `tools/help_de.txt`)
@@ -45,12 +61,16 @@ Voraussetzung ist eine eingerichtete `pcgeos-1-sdk-v2`-Umgebung. Unter Linux
 oder WSL:
 
 ```sh
-SDK=~/pcgeos-1-sdk-v2 ./build.sh
+SDK=~/pcgeos-1-sdk-v2 sh build.sh
 ```
 
-Das Ergebnis liegt unter `out/NET.GEO`. GeoWorks sauber beenden, die Datei
-nach `GEOWORKS/WORLD` kopieren, GeoWorks neu starten und **Net** im
-GeoManager öffnen.
+Das Ergebnis liegt unter `out/NET.GEO` (deutsch) und `out/en/NETGAME.GEO`
+(englisch). Beide entstehen aus derselben Quelle; `app/lang.inc` ist für die
+deutsche Ausgabe leer, `build.sh` schreibt für die englische
+`%define LANG_EN 1` hinein. Die Hilfetexte stehen in `tools/help_de.txt` und
+`tools/help_en.txt`, die Menütexte in `tools/postbuild.pl`. GeoWorks sauber
+beenden, die Datei nach `GEOWORKS/WORLD` kopieren, GeoWorks neu starten und
+**Net** bzw. **NET-Game** im GeoManager öffnen.
 
 Aufbau wie bei der Zeichensatz Tabelle: `app/net.nasm` enthält Spiel und
 Zeichnung (VisContent-Klasse), `tools/postbuild.pl` baut Menüs, Knopfleiste,
@@ -59,13 +79,15 @@ Hilfefenster und Icon ein. Das Icon entsteht mit `tools/make_icon.py` als
 
 ## Stand
 
-Version 1.1 (Build `20261130-NET2`): linke Maustaste dreht gegen, rechte
-Maustaste im Uhrzeigersinn. In GeoWorks 1.28 geprüft: Start mit eigenem Icon,
-Spielfeld, Menüs *Spiel*, *Größe*, *Hilfe*, Knopfleiste, Lösen von Hand
-(9 × 9), „Lösung zeigen“ und die rechte Maustaste. Spiellogik und
-Zeichenaufrufe werden zusätzlich in einem 8086-Emulator geprüft (`tests/`).
+Version 1.2 (Build `20261205-NET3`): Info-Fenster und englische Ausgabe. Im
+8086-Emulator geprüft: Spiellogik, Zeichnung des Spielfelds und des
+Info-Fensters in beiden Sprachen (`tests/`). Ein Lauf in GeoWorks 1.28 steht
+für 1.2 noch aus.
 
-`NET.GEO` im Hauptordner ist die fertig gebaute Version 1.1.
+Version 1.1 (Build `20261130-NET2`) ist in GeoWorks 1.28 geprüft: Start mit
+eigenem Icon, Spielfeld, Menüs, Knopfleiste, Lösen von Hand (9 × 9),
+„Lösung zeigen“ und die rechte Maustaste. `NET.GEO` im Hauptordner ist noch
+diese Version 1.1.
 
 Annahmen im Code:
 
@@ -81,8 +103,9 @@ Annahmen im Code:
 
 ## Installation ohne Bauen
 
-GeoWorks beenden, `NET.GEO` nach `GEOWORKS\WORLD` kopieren, GeoWorks starten
-und im GeoManager **Net** doppelklicken.
+GeoWorks beenden, `NET.GEO` (bzw. `NETGAME.GEO`) nach `GEOWORKS\WORLD`
+kopieren, GeoWorks starten und im GeoManager **Net** bzw. **NET-Game**
+doppelklicken.
 
 ## Lizenz
 

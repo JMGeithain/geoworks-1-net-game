@@ -1,0 +1,52 @@
+# NET-Game help -> real help window (tools/gen_helptext.py, NET_LANG=en).
+# Lines: "H " heading, "T " text, "B " bullet, "C " continuation of a
+# bullet, "S " highlighted line, empty line = end of paragraph.
+# The text object wraps the lines by itself.
+S To scroll through this help…
+B Use the scroll bar on the right or the Page Up and Page Down buttons at the bottom of the window.
+
+H WHAT IS IT ABOUT?
+T NET-Game is a puzzle after the idea of “Net” from Simon Tatham's
+T Portable Puzzle Collection. The board shows a network of cables. The
+T server (blue box) sits in the middle, the computers (small boxes) sit
+T at the cable ends. At the start every tile was rotated at random.
+
+T The goal is to rotate the tiles so that every tile is connected to the
+T server. Cables that get power from the server are drawn in cyan, all
+T others in black. The solution has no loops and no loose cable ends.
+
+H USING THE MOUSE
+B Left button: rotate the tile a quarter turn anticlockwise.
+B Right button: rotate the tile a quarter turn clockwise.
+
+H USING THE KEYBOARD
+B Arrow keys: the first press shows the red frame, further presses
+C move it from tile to tile.
+B Space or D: rotate the tile clockwise.
+B A: rotate the tile anticlockwise.
+B L: lock or unlock the tile. Locked tiles are grey and cannot be
+C rotated. This keeps tiles you are sure about in place.
+B N: start a new game.
+
+H MENUS AND BUTTONS
+B File > About NET-Game: version, origin of the game idea, copyright
+C and licence. OK, Esc or Enter close the window.
+B File > Exit: quits the game.
+B Game > New Game: shuffles a new network.
+B Game > Show Solution: turns all tiles into the right position. The
+C game is over after that.
+B Game > Unlock All: unlocks all locked tiles.
+B Size: boards from 5 x 5 to 13 x 13 tiles. A new size starts a new
+C game at once.
+
+H TIPS
+B Tiles at the edges and in the corners have few choices. Start there
+C and lock correct tiles with L.
+B A straight piece at the edge must run along the edge.
+B Two computers (cable ends) must never be joined directly, or they
+C would be cut off from the rest.
+
+H DISPLAY ON THE RIGHT
+T On the right you see the board size, the number of moves (rotations)
+T and how many tiles are already connected to the server. When
+T everything is connected, “Solved!” appears.

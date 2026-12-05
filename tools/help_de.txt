@@ -31,11 +31,13 @@ C und lassen sich nicht drehen. So kann man sichere Felder festhalten.
 B N: ein neues Spiel beginnen.
 
 H MENÜS UND KNÖPFE
+B Datei > Info über Net: Version, Herkunft der Spielidee, Copyright und
+C Lizenz. OK, Esc oder Enter schließen das Fenster.
+B Datei > Beenden: beendet das Spiel.
 B Spiel > Neues Spiel: mischt ein neues Netzwerk.
 B Spiel > Lösung zeigen: dreht alle Felder in die richtige Lage. Danach
 C ist das Spiel beendet.
 B Spiel > Alle Sperren aufheben: gibt alle gesperrten Felder frei.
-B Spiel > Info: Version und Lizenz. Klick oder Esc führt zurück.
 B Größe: Spielfelder von 5 x 5 bis 13 x 13 Feldern. Eine neue Größe
 C beginnt sofort ein neues Spiel.
 
