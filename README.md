@@ -1,4 +1,4 @@
-# Net für GeoWorks 1 – Version 1.2
+# Net für GeoWorks 1 – Version 1.3
 
 *English edition: **NET-Game** (`NETGAME.GEO`), see [readme.txt](readme.txt).*
 
@@ -40,7 +40,8 @@ Schleifen, keine offenen Enden und keine Kreuzungsstücke.
 - **Spiel ▸ Verlassen (F3)** bzw. **Game ▸ Exit (F3)**, durch eine Linie
   abgesetzt. Nachgebaut nach dem Verlassen-Knopf, den MOTIF.GEO (GeoWorks
   1.28) ins Datei-Menü setzt: Kürzel `0x0F82` = F3, Nachricht `0x001A`
-  (`MSG_META_QUIT`), hier an das Application-Objekt.
+  (`MSG_META_QUIT`), hier an das Application-Objekt. In GeoWorks 1.28
+  geprüft: Menüpunkt und F3 beenden das Spiel.
 
 ## Bedienung
 
@@ -90,16 +91,14 @@ Hilfefenster und Icon ein. Das Icon entsteht mit `tools/make_icon.py` als
 
 ## Stand
 
-Version 1.2 (Build `20261205-NET3`): Info-Fenster und englische Ausgabe. Im
-8086-Emulator geprüft: Spiellogik, Zeichnung des Spielfelds und des
-Info-Fensters in beiden Sprachen (`tests/`). In GeoWorks 1.28 geprüft:
-Spiel-Menü mit „Info über Net“ bzw. „About NET-Game“, das Info-Fenster in
-beiden Sprachen und die englischen Menüs.
+Version 1.3 (Build `20261207-NET4`), in GeoWorks 1.28 geprüft, deutsch und
+englisch: Fenster startet passend zum Spielfeld (Ansicht 524 × 338), Texte
+rechts vollständig, Esc schließt Hilfe und Info-Fenster, „Verlassen“/„Exit“
+im Spiel-Menü und F3 beenden das Spiel. Gelöst von Hand (7 × 7). Spiellogik
+und Zeichnung werden zusätzlich in einem 8086-Emulator geprüft (`tests/`).
 
 `NET.GEO` (deutsch) und `NETGAME.GEO` (englisch) im Hauptordner sind die
-fertig gebauten Dateien von Version 1.2. Schon mit Version 1.1 in GeoWorks
-1.28 geprüft: Start mit eigenem Icon, Spielfeld, Menüs, Knopfleiste, Lösen von
-Hand (9 × 9), „Lösung zeigen“ und die rechte Maustaste.
+fertig gebauten Dateien von Version 1.3.
 
 Annahmen im Code:
 

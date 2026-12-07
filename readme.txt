@@ -1,4 +1,4 @@
-NET-GAME 1.2 - puzzle game for GeoWorks 1 (Ensemble 1.2 / GeoWorks 1.28)
+NET-GAME 1.3 - puzzle game for GeoWorks 1 (Ensemble 1.2 / GeoWorks 1.28)
 =========================================================================
 
 Game idea: "Net" from Simon Tatham's Portable Puzzle Collection.

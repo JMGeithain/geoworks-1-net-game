@@ -1,4 +1,4 @@
-NET 1.2 - Denkspiel fuer GeoWorks 1 (Ensemble 1.2 / GeoWorks 1.28)
+NET 1.3 - Denkspiel fuer GeoWorks 1 (Ensemble 1.2 / GeoWorks 1.28)
 ===================================================================
 
 Englische Ausgabe: NETGAME.GEO ("NET-Game"), siehe readme.txt.
