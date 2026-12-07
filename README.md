@@ -30,14 +30,17 @@ mit dem Server verbunden ist. Leitungen mit Verbindung zum Server sind
 türkis, alle anderen schwarz. Das Netz ist ein Spannbaum: die Lösung hat keine
 Schleifen, keine offenen Enden und keine Kreuzungsstücke.
 
-## In Arbeit (Version 1.3)
+## Neu in 1.3
 
 - Die Hilfe schließt mit Esc (Abbrechen-Knopf mit Esc-Kürzel wie in der
   Zeichensatz Tabelle 1.0).
 - Das Fenster startet genau passend zum Spielfeld: Ansicht 484 × 338 Punkte
   und Fenster-Hint `0x4041` (7, 2) wie bei Schnecke, Rechner und Zeichensatz
   Tabelle.
-- Geplant: „Verlassen F3“ im Spiel-Menü.
+- **Spiel ▸ Verlassen (F3)** bzw. **Game ▸ Exit (F3)**, durch eine Linie
+  abgesetzt. Nachgebaut nach dem Verlassen-Knopf, den MOTIF.GEO (GeoWorks
+  1.28) ins Datei-Menü setzt: Kürzel `0x0F82` = F3, Nachricht `0x001A`
+  (`MSG_META_QUIT`), hier an das Application-Objekt.
 
 ## Bedienung
 
@@ -54,7 +57,7 @@ Schleifen, keine offenen Enden und keine Kreuzungsstücke.
 Native GeoWorks-Menüs:
 
 - **Spiel**: Neues Spiel, Lösung zeigen, Alle Sperren aufheben, Info über
-  Net (kein eigenes Datei-Menü)
+  Net, Verlassen F3 (kein eigenes Datei-Menü)
 - **Größe**: 5 × 5, 7 × 7 (Start), 9 × 9, 11 × 11, 13 × 13
 - **Hilfe ▸ Hilfe zu Net**: echtes Hilfefenster wie in GeoZeit und der
   Zeichensatz Tabelle (Text in `tools/help_de.txt`)
@@ -103,7 +106,7 @@ Annahmen im Code:
 - Ein eigenes Datei-Menü gibt es nicht. Mit dem Datei-Menü-Hint `0x4047`
   benennt GeoWorks 1.28 das Menü in „Datei“ um (in GeoWorks geprüft); daher
   trägt das Spiel-Menü nur den normalen Menü-Hint und es gibt keinen Punkt
-  „Verlassen“. Beendet wird über das Fenstermenü (Knopf links oben).
+  „Verlassen“ von GeoWorks; Net baut ihn selbst ins Spiel-Menü.
 - Der Zufallsstartwert wird direkt aus dem BIOS-Zähler `0040:006C` gelesen
   (GeoWorks 1 läuft im Real Mode).
 - Der Spielstand liegt wie bei Schnecke in beschreibbaren Variablen im

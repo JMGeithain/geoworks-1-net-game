@@ -32,7 +32,7 @@ CONTROLS
 
 MENUS
   Game    New Game, Show Solution, Unlock All,
-          About NET-Game (OK, Esc or Enter close it)
+          About NET-Game (OK, Esc or Enter close it), Exit (F3)
   Size    5 x 5, 7 x 7, 9 x 9, 11 x 11, 13 x 13
   Help    NET-Game Help (help window with scroll bar)
 

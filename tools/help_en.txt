@@ -3,7 +3,7 @@
 # bullet, "S " highlighted line, empty line = end of paragraph.
 # The text object wraps the lines by itself.
 S To scroll through this help…
-B Use the scroll bar on the right or the Page Up and Page Down buttons at the bottom of the window.
+B Use the scroll bar on the right or the Page Up and Page Down buttons at the bottom of the window. Close or Esc ends the help.
 
 H WHAT IS IT ABOUT?
 T NET-Game is a puzzle after the idea of “Net” from Simon Tatham's
@@ -35,6 +35,7 @@ B Game > New Game: shuffles a new network.
 B Game > Show Solution: turns all tiles into the right position. The
 C game is over after that.
 B Game > Unlock All: unlocks all locked tiles.
+B Game > Exit (F3): quits the game.
 B Size: boards from 5 x 5 to 13 x 13 tiles. A new size starts a new
 C game at once.
 

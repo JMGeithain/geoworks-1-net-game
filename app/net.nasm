@@ -354,7 +354,7 @@ info_tab:
 %endif
  db 12
  dw 24
- db 'Version 1.2',0
+ db 'Version 1.3',0
  db 1                             ; logo 72x72, no text
  dw 46
 %ifdef LANG_EN
@@ -401,7 +401,7 @@ info_tab:
 %endif
  db 10
  dw 242
- db 'Build: 20261205-NET3',0
+ db 'Build: 20261207-NET4',0
  db 0
 
 ; ---------------------------------------------------------------- menus

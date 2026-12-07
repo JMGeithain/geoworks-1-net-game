@@ -3,7 +3,7 @@
 # einer Aufzaehlung, "S " hervorgehobene Zeile, leere Zeile = Absatzende.
 # Das Textobjekt bricht die Zeilen selbst um.
 S Zum Blättern in dieser Hilfe…
-B Die Bildlaufleiste rechts benutzen oder die Knöpfe Seite hoch und Seite runter unten im Fenster.
+B Die Bildlaufleiste rechts benutzen oder die Knöpfe Seite hoch und Seite runter unten im Fenster. Schließen oder Esc beendet die Hilfe.
 
 H WORUM GEHT ES?
 T Net ist ein Denkspiel nach der Idee von „Net“ aus Simon Tathams
@@ -37,6 +37,7 @@ B Spiel > Neues Spiel: mischt ein neues Netzwerk.
 B Spiel > Lösung zeigen: dreht alle Felder in die richtige Lage. Danach
 C ist das Spiel beendet.
 B Spiel > Alle Sperren aufheben: gibt alle gesperrten Felder frei.
+B Spiel > Verlassen (F3): beendet das Spiel.
 B Größe: Spielfelder von 5 x 5 bis 13 x 13 Feldern. Eine neue Größe
 C beginnt sofort ein neues Spiel.
 

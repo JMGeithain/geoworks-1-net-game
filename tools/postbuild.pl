@@ -15,11 +15,11 @@ $lang //= 'de';
 my %T = $lang eq 'en' ? (
     game=>'Game', newgame=>'New Game', solve=>'Show Solution', unlock=>'Unlock All',
     size=>'Size', help=>'Help', helpitem=>'NET-Game Help', up=>'Page Up', down=>'Page Down',
-    close=>'Close', info=>'About NET-Game',
+    close=>'Close', info=>'About NET-Game', quit=>'Exit',
 ) : (
     game=>'Spiel', newgame=>'Neues Spiel', solve=>"L\x9asung zeigen", unlock=>'Alle Sperren aufheben',
     size=>"Gr\x9a\xa7e", help=>'Hilfe', helpitem=>'Hilfe zu Net', up=>'Seite hoch', down=>'Seite runter',
-    close=>"Schlie\xa7en", info=>"Info \x9fber Net",
+    close=>"Schlie\xa7en", info=>"Info \x9fber Net", quit=>'Verlassen',
 );
 # Info dialog: size of the drawing area - must match INFO_W/INFO_H in
 # app/net.nasm.
@@ -115,7 +115,13 @@ my %I=(grp=>0xaa,dlg=>0xac,dlg_m=>0xae,dlg_h=>0xb0,
 # the primary, as in Schnecke, Rechner and Zeichensatz Tabelle 1.0. Without it
 # GeoWorks opens the main window almost screen-sized.
 my $primary_hints=0xbe;
-my $last_chunk=$primary_hints;   # D_DLG in app/net.nasm = $I{dlg}
+# "Verlassen F3" at the end of the game menu, in its own sub-group (separator
+# line). Copied from the exit trigger that MOTIF.GEO (GeoWorks 1.28) puts into
+# the file menu: GenTrigger, accelerator 0x0F82 = F3, message 0x001A
+# (MSG_META_QUIT). Here it goes to the application object (chunk 0x24 in
+# resource 4).
+my %Q=(grp=>0xc0,trig=>0xc2,mon=>0xc4);
+my $last_chunk=$Q{mon};   # D_DLG in app/net.nasm = $I{dlg}
 set16(\$primary,0x18,$primary_hints);
 my $view=$mkview->([$filemenu,SAME_BLOCK]);
 # Match Bounce.GEO's GVI attributes. The former 0xd010 value let this view
@@ -186,7 +192,7 @@ $chunks{$H{dnm}}=[moniker($T{down},0xff),2];
 $chunks{$H{cl}}=[base(68,sibling=>[$H{bar}|1,SAME_BLOCK],moniker=>$H{clm},accel=>0x0f1b,states=>0xc080).pack('vvv',0,0,0),3];
 $chunks{$H{clm}}=[moniker($T{close},0xfe),2];
 # "Info ueber Net" goes to the process (MSG 0x0c03), not to the Vis object.
-$chunks{$info}=[base(68,sibling=>[$filemenu|1,SAME_BLOCK],moniker=>$info_m,states=>0xc004).pack('vvv',0,0x1000,0x0c03),7];
+$chunks{$info}=[base(68,sibling=>[$Q{grp},SAME_BLOCK],moniker=>$info_m,states=>0xc004).pack('vvv',0,0x1000,0x0c03),7];
 $chunks{$info_m}=[moniker($T{info},0),2];
 # Info dialog: GenSummons in an invisible group; inside the GenView (output =
 # process, it draws text and logo) and the reply bar with "OK" (default
@@ -202,6 +208,9 @@ $chunks{$I{ok}}=[base(68,sibling=>[$I{bar}|1,SAME_BLOCK],moniker=>$I{ok_m},accel
 $chunks{$I{ok_m}}=[moniker('OK',0xfe),2];
 $chunks{$I{ok_h}}=[pack('vv',0x4003,4),2];
 $chunks{$primary_hints}=[pack('v2',0x4041,8).pack('v2',7,2),2];
+$chunks{$Q{grp}}=[base(80,sibling=>[$filemenu|1,SAME_BLOCK],child=>[$Q{trig},SAME_BLOCK]).pack('C',2),3];
+$chunks{$Q{trig}}=[base(68,sibling=>[$Q{grp}|1,SAME_BLOCK],moniker=>$Q{mon},accel=>0x0f82).pack('vvv',$app_h,0x1004,0x001a),7];
+$chunks{$Q{mon}}=[moniker($T{quit},0),2];
 die "help chunks overlap the info dialog\n" if $H{clm}>=$info;
 die "game menu chunks overlap the size menu\n" if $file_chunks[-1][1]>=$fontmenu;
 die "size menu chunks overlap the toolbar\n" if $font_chunks[-1][1]>=0x68;
