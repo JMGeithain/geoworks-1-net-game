@@ -30,6 +30,15 @@ mit dem Server verbunden ist. Leitungen mit Verbindung zum Server sind
 türkis, alle anderen schwarz. Das Netz ist ein Spannbaum: die Lösung hat keine
 Schleifen, keine offenen Enden und keine Kreuzungsstücke.
 
+## In Arbeit (Version 1.3)
+
+- Die Hilfe schließt mit Esc (Abbrechen-Knopf mit Esc-Kürzel wie in der
+  Zeichensatz Tabelle 1.0).
+- Das Fenster startet genau passend zum Spielfeld: Ansicht 484 × 338 Punkte
+  und Fenster-Hint `0x4041` (7, 2) wie bei Schnecke, Rechner und Zeichensatz
+  Tabelle.
+- Geplant: „Verlassen F3“ im Spiel-Menü.
+
 ## Bedienung
 
 | Eingabe | Wirkung |

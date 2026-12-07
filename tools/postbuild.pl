@@ -111,7 +111,12 @@ my $help_dir=dirname($out);
 my ($info,$info_m)=(0xa0,0xa2);
 my %I=(grp=>0xaa,dlg=>0xac,dlg_m=>0xae,dlg_h=>0xb0,
        iview=>0xb2,bar=>0xb4,bar_h=>0xb6,ok=>0xb8,ok_m=>0xba,ok_h=>0xbc);
-my $last_chunk=0xbc;   # D_DLG in app/net.nasm = $I{dlg}
+# Window size at startup fitted to the board: window hint 0x4041 with 7,2 on
+# the primary, as in Schnecke, Rechner and Zeichensatz Tabelle 1.0. Without it
+# GeoWorks opens the main window almost screen-sized.
+my $primary_hints=0xbe;
+my $last_chunk=$primary_hints;   # D_DLG in app/net.nasm = $I{dlg}
+set16(\$primary,0x18,$primary_hints);
 my $view=$mkview->([$filemenu,SAME_BLOCK]);
 # Match Bounce.GEO's GVI attributes. The former 0xd010 value let this view
 # expand with the desktop and made the app appear maximized at startup.
@@ -175,8 +180,11 @@ $chunks{$H{up}}=[base(68,sibling=>[$H{dn},SAME_BLOCK],moniker=>$H{upm}).pack('vv
 $chunks{$H{upm}}=[moniker($T{up},0xff),2];
 $chunks{$H{dn}}=[base(68,sibling=>[$H{cl},SAME_BLOCK],moniker=>$H{dnm}).pack('vvv',$H{text},SAME_BLOCK,0x226c),3];
 $chunks{$H{dnm}}=[moniker($T{down},0xff),2];
-$chunks{$H{cl}}=[base(68,sibling=>[$H{bar}|1,SAME_BLOCK],moniker=>$H{clm},states=>0xc080).pack('vvv',0,0,0),3];
-$chunks{$H{clm}}=[moniker($T{close},0xff),2];
+# ESC closes the help window: moniker byte 0xFE marks the cancel button, plus
+# the ESC accelerator 0x0F1B (as in Zeichensatz Tabelle 1.0 and the OK button
+# of the info dialog).
+$chunks{$H{cl}}=[base(68,sibling=>[$H{bar}|1,SAME_BLOCK],moniker=>$H{clm},accel=>0x0f1b,states=>0xc080).pack('vvv',0,0,0),3];
+$chunks{$H{clm}}=[moniker($T{close},0xfe),2];
 # "Info ueber Net" goes to the process (MSG 0x0c03), not to the Vis object.
 $chunks{$info}=[base(68,sibling=>[$filemenu|1,SAME_BLOCK],moniker=>$info_m,states=>0xc004).pack('vvv',0,0x1000,0x0c03),7];
 $chunks{$info_m}=[moniker($T{info},0),2];
@@ -193,6 +201,7 @@ $chunks{$I{bar_h}}=[pack('vv',0x4042,4),2];
 $chunks{$I{ok}}=[base(68,sibling=>[$I{bar}|1,SAME_BLOCK],moniker=>$I{ok_m},accel=>0x0f1b,hints=>$I{ok_h},states=>0xc080).pack('vvv',0,0x1000,0x0c04),7];
 $chunks{$I{ok_m}}=[moniker('OK',0xfe),2];
 $chunks{$I{ok_h}}=[pack('vv',0x4003,4),2];
+$chunks{$primary_hints}=[pack('v2',0x4041,8).pack('v2',7,2),2];
 die "help chunks overlap the info dialog\n" if $H{clm}>=$info;
 die "game menu chunks overlap the size menu\n" if $file_chunks[-1][1]>=$fontmenu;
 die "size menu chunks overlap the toolbar\n" if $font_chunks[-1][1]>=0x68;

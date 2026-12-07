@@ -20,7 +20,7 @@ python3 "$HERE/tools/build_icon.py" "$HERE/icon/icon_net.pcx" "$HERE/out/icon"
 # Hilfetext und Formatlaeufe fuer das echte Hilfefenster (Chunks 0x8a/0x8e).
 NET_LANG=de python3 "$HERE/tools/gen_helptext.py" 8a 8e "$HERE/out"
 SDK="$SDK" perl "$HERE/tools/postbuild.pl" \
-    "$SDK/build/net/net.geo" "$HERE/out/NET.GEO" "$HERE/out/icon" 540 350 de
+    "$SDK/build/net/net.geo" "$HERE/out/NET.GEO" "$HERE/out/icon" 484 338 de
 echo "Gebaut: $HERE/out/NET.GEO"
 
 # ---- englisch: NET-Game -----------------------------------------------
@@ -36,5 +36,5 @@ sed -e 's/"name": "net"/"name": "netgame"/' \
 (cd "$SDK" && perl sdk.pl check --project "$EN" && perl sdk.pl build --project "$EN" >/dev/null)
 NET_LANG=en python3 "$HERE/tools/gen_helptext.py" 8a 8e "$HERE/out/en"
 SDK="$SDK" perl "$HERE/tools/postbuild.pl" \
-    "$SDK/build/netgame/netgame.geo" "$HERE/out/en/NETGAME.GEO" "$HERE/out/icon" 540 350 en
+    "$SDK/build/netgame/netgame.geo" "$HERE/out/en/NETGAME.GEO" "$HERE/out/icon" 484 338 en
 echo "Gebaut: $HERE/out/en/NETGAME.GEO"

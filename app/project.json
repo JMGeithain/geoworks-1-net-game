@@ -13,8 +13,8 @@
     }
   ],
   "view": {
-    "width": 540,
-    "height": 350
+    "width": 484,
+    "height": 338
   },
   "native_runtime_tested": true
 }

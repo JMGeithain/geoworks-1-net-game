@@ -29,8 +29,8 @@
 %define OX 20                       ; board origin
 %define OY 46
 %define PX 318                      ; side panel
-%define VIEW_W 540
-%define VIEW_H 350
+%define VIEW_W 484                  ; view = board + side panel (build.sh, project.json)
+%define VIEW_H 338
 %define MAXN 13
 %define MAXNN MAXN*MAXN
 %define DEBUG_MOUSE 0                ; 1 = show the last mouse message number
