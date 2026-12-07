@@ -34,7 +34,7 @@ Schleifen, keine offenen Enden und keine Kreuzungsstücke.
 
 - Die Hilfe schließt mit Esc (Abbrechen-Knopf mit Esc-Kürzel wie in der
   Zeichensatz Tabelle 1.0).
-- Das Fenster startet genau passend zum Spielfeld: Ansicht 484 × 338 Punkte
+- Das Fenster startet genau passend zum Spielfeld: Ansicht 524 × 338 Punkte
   und Fenster-Hint `0x4041` (7, 2) wie bei Schnecke, Rechner und Zeichensatz
   Tabelle.
 - **Spiel ▸ Verlassen (F3)** bzw. **Game ▸ Exit (F3)**, durch eine Linie
