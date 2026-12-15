@@ -41,6 +41,12 @@ B Spiel > Verlassen (F3): beendet das Spiel.
 B Größe: Spielfelder von 5 x 5 bis 13 x 13 Feldern. Eine neue Größe
 C beginnt sofort ein neues Spiel.
 
+H FENSTER
+B Das Fenster kann mit dem Knopf in der Titelleiste maximiert
+C werden. Das Spielfeld wächst dann mit und füllt den
+C Bildschirm; die Anzeige rechts rückt mit. Wiederherstellen
+C bringt die kleine Ansicht zurück.
+
 H TIPPS
 B Felder am Rand und in den Ecken haben wenige Möglichkeiten. Dort
 C anfangen und richtige Felder mit L sperren.

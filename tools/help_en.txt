@@ -39,6 +39,12 @@ B Game > Exit (F3): quits the game.
 B Size: boards from 5 x 5 to 13 x 13 tiles. A new size starts a new
 C game at once.
 
+H WINDOW
+B The window can be maximized with the button in the title
+C bar. The board then grows with it and fills the screen;
+C the display on the right moves along. Restoring brings
+C back the small view.
+
 H TIPS
 B Tiles at the edges and in the corners have few choices. Start there
 C and lock correct tiles with L.

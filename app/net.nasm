@@ -26,11 +26,10 @@
 %define PROCESS_CLASS 0x40
 %define FONT_TITLE 0x0202           ; Berkeley
 %define FONT_UI    0x0A00           ; Bison
-%define OX 20                       ; board origin
-%define OY 46
-%define PX 318                      ; side panel
-%define VIEW_W 524                  ; view = board + side panel (build.sh, project.json)
-%define VIEW_H 338
+%define VIEW_W 524                  ; startup view size (build.sh, project.json);
+%define VIEW_H 338                  ; the layout grows with the window, see
+                                    ; update_layout (board origin ox/oy and
+                                    ; side panel panel_x/panel_y are dynamic)
 %define MAXN 13
 %define MAXNN MAXN*MAXN
 %define DEBUG_MOUSE 0                ; 1 = show the last mouse message number
@@ -354,7 +353,7 @@ info_tab:
 %endif
  db 12
  dw 24
- db 'Version 1.3',0
+ db 'Version 1.4',0
  db 1                             ; logo 72x72, no text
  dw 46
 %ifdef LANG_EN
@@ -401,7 +400,7 @@ info_tab:
 %endif
  db 10
  dw 242
- db 'Build: 20261207-NET4',0
+ db 'Build: 20261215-NET5',0
  db 0
 
 ; ---------------------------------------------------------------- menus
@@ -589,9 +588,9 @@ vis_button_c9:
 mouse_right:
  mov byte [cs:mdir],0
 mouse_common:
- sub cx,OX
+ sub cx,[cs:ox]
  jl .done
- sub dx,OY
+ sub dx,[cs:oy]
  jl .done
  mov bx,[cs:cellw]
  mov ax,dx
@@ -1077,14 +1076,161 @@ big_font:
  mov ax,18
  jmp set_font
 
+; Recompute the layout from the actual view size, so the board grows when
+; the window is enlarged or maximized (as in Uki/Tetris). DI = gstate.
+; At the startup size 524x338 this reproduces the fixed layout of 1.3:
+; board at 20,46, side panel at 318,46, cell from tab_cell.
+update_layout:
+ push di
+ KCALL 440                        ; GrGetWinBounds: AX,BX,CX,DX
+ pop di
+ sub cx,ax
+ inc cx                           ; CX = view width
+ sub dx,bx
+ inc dx                           ; DX = view height
+ cmp cx,300
+ jb .def
+ cmp cx,2048
+ ja .def
+ cmp dx,240
+ jb .def
+ cmp dx,1536
+ jbe .ok
+.def:
+ mov cx,VIEW_W
+ mov dx,VIEW_H
+.ok:
+ mov [cs:view_w],cx
+ mov [cs:view_h],dx
+ mov ax,dx
+ sub ax,58                        ; title area + bottom margin
+ mov [cs:avail_h],ax
+ mov ax,cx
+ sub ax,236                       ; margins + side panel (190) + gap (18)
+ cmp ax,[cs:avail_h]
+ jbe .min
+ mov ax,[cs:avail_h]
+.min:                             ; AX = largest square board that fits
+ xor dx,dx
+ xor bh,bh
+ mov bl,[cs:gsize]
+ div bx                           ; AX = cell size
+ cmp ax,110
+ jbe .cap
+ mov ax,110
+.cap:
+ cmp ax,12
+ jae .floor
+ mov ax,12
+.floor:
+ mov [cs:cellw],ax
+ mul byte [cs:gsize]
+ mov [cs:bsize],ax
+ ; horizontal: fixed at startup size, centred group when wider
+ cmp word [cs:view_w],560
+ ja .centre
+ mov word [cs:ox],20
+ mov ax,[cs:bsize]
+ add ax,38                        ; ox + board + gap
+ mov [cs:panel_x],ax
+ jmp .vert
+.centre:
+ mov ax,[cs:bsize]
+ add ax,208                       ; board + gap + panel
+ mov bx,[cs:view_w]
+ sub bx,ax
+ jns .ox
+ xor bx,bx
+.ox:
+ shr bx,1
+ cmp bx,20
+ jae .ox2
+ mov bx,20
+.ox2:
+ mov [cs:ox],bx
+ add bx,[cs:bsize]
+ add bx,18
+ mov [cs:panel_x],bx
+.vert:
+ cmp word [cs:view_h],400
+ ja .vcentre
+ mov word [cs:oy],46
+ mov word [cs:panel_y],46
+ mov word [cs:hint_off],84        ; compact panel, no clipped hint lines
+ mov word [cs:hint_dy],13
+ jmp .scale
+.vcentre:
+ mov ax,[cs:avail_h]
+ sub ax,[cs:bsize]
+ jns .oy
+ xor ax,ax
+.oy:
+ shr ax,1
+ add ax,46
+ mov [cs:oy],ax
+ mov ax,[cs:bsize]
+ sub ax,280
+ jns .py
+ xor ax,ax
+.py:
+ shr ax,1
+ add ax,[cs:oy]
+ mov [cs:panel_y],ax
+ mov word [cs:hint_off],110
+ mov word [cs:hint_dy],16
+.scale:
+ ; pipe thickness and box sizes grow with the cell, never below the
+ ; values of the fixed layout (tab_thick/tab_ebox/tab_sbox)
+ xor bh,bh
+ mov bl,[cs:sizeidx]
+ mov al,[cs:tab_thick+bx]
+ xor ah,ah
+ mov [cs:thick],ax
+ mov al,[cs:tab_ebox+bx]
+ xor ah,ah
+ mov [cs:ebox],ax
+ mov al,[cs:tab_sbox+bx]
+ xor ah,ah
+ mov [cs:sbox],ax
+ mov ax,[cs:cellw]
+ mov cx,3
+ mul cx
+ mov cx,20
+ div cx                           ; thick = cell*3/20
+ cmp ax,[cs:thick]
+ jbe .t
+ mov [cs:thick],ax
+.t:
+ mov ax,[cs:cellw]
+ add ax,ax
+ mov cx,5
+ xor dx,dx
+ div cx                           ; ebox = cell*2/5
+ cmp ax,[cs:ebox]
+ jbe .e
+ mov [cs:ebox],ax
+.e:
+ mov ax,[cs:cellw]
+ shr ax,1                         ; sbox = cell/2
+ cmp ax,[cs:sbox]
+ jbe .s
+ mov [cs:sbox],ax
+.s:
+ ret
+
 paint:
+ call update_layout
  mov ax,C_WHITE
  call set_area
- FILL 0,0,VIEW_W,VIEW_H
+ xor ax,ax
+ xor bx,bx
+ mov cx,[cs:view_w]
+ mov dx,[cs:view_h]
+ call fill_rect
  mov ax,C_BLACK
  call set_text_color
  call big_font
- mov ax,OX
+ mov ax,[cs:ox]
  mov bx,12
  mov si,title
  mov cx,title_end-title
@@ -1093,11 +1239,15 @@ paint:
  mov ax,C_DGREY
  call set_area
  mov cx,[cs:bsize]
- add cx,OX+2
+ add cx,[cs:ox]
+ add cx,2
  mov dx,[cs:bsize]
- add dx,OY+2
- mov ax,OX-2
- mov bx,OY-2
+ add dx,[cs:oy]
+ add dx,2
+ mov ax,[cs:ox]
+ sub ax,2
+ mov bx,[cs:oy]
+ sub bx,2
  call fill_rect
  mov word [cs:pidx],0
 .cell:
@@ -1121,13 +1271,13 @@ draw_cell:
  call idx_rowcol
  mov al,[cs:ccol]
  mul byte [cs:cellw]
- add ax,OX
+ add ax,[cs:ox]
  mov [cs:x0],ax
  add ax,[cs:cellw]
  mov [cs:x1],ax
  mov al,[cs:crow]
  mul byte [cs:cellw]
- add ax,OY
+ add ax,[cs:oy]
  mov [cs:y0],ax
  add ax,[cs:cellw]
  mov [cs:y1],ax
@@ -1361,8 +1511,8 @@ paint_panel:
  mov al,[cs:gsize]
  xor ah,ah
  call buf_num
- mov ax,PX
- mov bx,OY
+ mov ax,[cs:panel_x]
+ mov bx,[cs:panel_y]
  call buf_draw
  ; Züge: n
  call buf_reset
@@ -1371,8 +1521,9 @@ paint_panel:
  call buf_str
  mov ax,[cs:moves]
  call buf_num
- mov ax,PX
- mov bx,OY+18
+ mov ax,[cs:panel_x]
+ mov bx,[cs:panel_y]
+ add bx,18
  call buf_draw
  ; Verbunden: a von b
  call buf_reset
@@ -1386,8 +1537,9 @@ paint_panel:
  call buf_str
  mov ax,[cs:nn]
  call buf_num
- mov ax,PX
- mov bx,OY+36
+ mov ax,[cs:panel_x]
+ mov bx,[cs:panel_y]
+ add bx,36
  call buf_draw
 %if DEBUG_MOUSE
  call buf_reset
@@ -1396,8 +1548,9 @@ paint_panel:
  call buf_str
  mov ax,[cs:lastmsg]
  call buf_num
- mov ax,PX
- mov bx,OY+88
+ mov ax,[cs:panel_x]
+ mov bx,[cs:panel_y]
+ add bx,88
  call buf_draw
 %endif
  ; status
@@ -1408,8 +1561,9 @@ paint_panel:
  mov ax,C_GREEN
  call set_text_color
  call big_font
- mov ax,PX
- mov bx,OY+62
+ mov ax,[cs:panel_x]
+ mov bx,[cs:panel_y]
+ add bx,62
  mov si,s_won
  mov cx,s_won_end-s_won
  call draw_text
@@ -1418,8 +1572,9 @@ paint_panel:
  mov ax,C_RED
  call set_text_color
  call big_font
- mov ax,PX
- mov bx,OY+62
+ mov ax,[cs:panel_x]
+ mov bx,[cs:panel_y]
+ add bx,62
  mov si,s_shown
  mov cx,s_shown_end-s_shown
  call draw_text
@@ -1427,14 +1582,15 @@ paint_panel:
  mov ax,C_DGREY
  call set_text_color
  call ui_font
- mov bx,OY+110
+ mov bx,[cs:panel_y]
+ add bx,[cs:hint_off]
  mov si,hints
 .hint:
  xor cx,cx
  mov cl,[cs:si]
  jcxz .hints_done
  inc si
- mov ax,PX
+ mov ax,[cs:panel_x]
  push si
  push cx
  push bx
@@ -1443,7 +1599,7 @@ paint_panel:
  pop cx
  pop si
  add si,cx
- add bx,16
+ add bx,[cs:hint_dy]
  jmp .hint
 .hints_done:
  ret
@@ -1550,6 +1706,15 @@ clit:     db 0
 boxcol:   db 0
 cellw:    dw 40
 bsize:    dw 280
+view_w:   dw VIEW_W
+view_h:   dw VIEW_H
+avail_h:  dw 280
+ox:       dw 20
+oy:       dw 46
+panel_x:  dw 318
+panel_y:  dw 46
+hint_off: dw 110
+hint_dy:  dw 16
 thick:    dw 6
 ebox:     dw 16
 sbox:     dw 20

@@ -1,4 +1,4 @@
-# Net für GeoWorks 1 – Version 1.3
+# Net für GeoWorks 1 – Version 1.4
 
 *English edition: **NET-Game** (`NETGAME.GEO`), see [readme.txt](readme.txt).*
 
@@ -20,6 +20,23 @@ wurde nicht übernommen.
 - **Englische Ausgabe „NET-Game“** (`NETGAME.GEO`, Token `NETE`, Geode-Name
   `netgame`): Menüs, Knopfleiste, Anzeige rechts, Info-Fenster und Hilfe auf
   Englisch. Beide Ausgaben können nebeneinander installiert sein.
+
+## Neu in 1.4
+
+- **Bildschirmfüllend spielen**: Das Fenster kann maximiert werden, das
+  Spielfeld wächst mit und füllt den Bildschirm (bei 800 × 600 wächst das
+  7 × 7-Brett von 280 auf 448 Punkte, 13 × 13 auf 442, 5 × 5 auf 450).
+  Die Anzeige rechts rückt mit, Leitungsdicke und Kästchen wachsen
+  proportional. Wiederherstellen bringt die kleine Ansicht zurück.
+  Möglich durch die GenView-Konfiguration von Uki (Expand-Hinweise
+  `0x4014`/`0x4015`, Attribute `0x8800`, bevorzugte Größe `0x8000`) und
+  Primary-Hinweise wie bei Tetris; die Zeichnung liest die tatsächliche
+  Fenstergröße (`GrGetWinBounds`) und berechnet das Layout neu
+  (`update_layout` in `app/net.nasm`, Objektwerte in
+  `tools/postbuild.pl`). Das Startfenster ist jetzt etwas kleiner als
+  in 1.3, dafür lässt es sich maximieren.
+
+![Net maximiert, Spielfeld bildschirmfüllend](preview-max.png)
 
 ## Spielregeln
 
@@ -91,14 +108,21 @@ Hilfefenster und Icon ein. Das Icon entsteht mit `tools/make_icon.py` als
 
 ## Stand
 
-Version 1.3 (Build `20261207-NET4`), in GeoWorks 1.28 geprüft, deutsch und
-englisch: Fenster startet passend zum Spielfeld (Ansicht 524 × 338), Texte
-rechts vollständig, Esc schließt Hilfe und Info-Fenster, „Verlassen“/„Exit“
-im Spiel-Menü und F3 beenden das Spiel. Gelöst von Hand (7 × 7). Spiellogik
-und Zeichnung werden zusätzlich in einem 8086-Emulator geprüft (`tests/`).
+Version 1.4 (Build `20261215-NET5`), in GeoWorks 1.28 unter Basebox
+(800 × 600, 16 Farben) geprüft, deutsch und englisch: Startansicht mit
+vollständiger Anzeige rechts, Maximieren füllt den Bildschirm und
+vergrößert das Spielfeld (5 × 5, 7 × 7 und 13 × 13 geprüft),
+Wiederherstellen bringt die kleine Ansicht zurück, Maus (links/rechts)
+und Tastatur (Pfeile, Leertaste, A, L) treffen auch maximiert die
+richtigen Felder, Lösung zeigen, Hilfe und Info-Fenster funktionieren,
+Esc schließt Hilfe und Info, F3 beendet das Spiel. Spiellogik, Layout
+und Zeichnung werden zusätzlich in einem 8086-Emulator geprüft
+(`tests/`). Johannes hat Version 1.4 auf seinem System getestet und
+bestätigt, dass sie funktioniert.
 
-`NET.GEO` (deutsch) und `NETGAME.GEO` (englisch) im Hauptordner sind die
-fertig gebauten Dateien von Version 1.3.
+`NET.GEO` (deutsch, 19.366 Byte) und `NETGAME.GEO` (englisch,
+19.126 Byte) im Hauptordner sind die fertig gebauten, geprüften Dateien
+von Version 1.4.
 
 Annahmen im Code:
 

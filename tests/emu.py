@@ -22,11 +22,16 @@ mu.mem_write(0, b'\xcb' * 0x200)          # retf for every kernel ordinal
 mu.mem_write(CS * 16, code)
 mu.mem_write(CS * 16 + 0xFFF0, b'\xf4')
 calls = []
+VIEW = (524, 338)          # view size reported by GrGetWinBounds (440)
 
 def hook(uc, addr, size, ud):
     if addr < 0x200:
         r = {n: uc.reg_read(getattr(sys.modules['unicorn.x86_const'], 'UC_X86_REG_' + n.upper()))
              for n in ('ax', 'bx', 'cx', 'dx', 'si', 'ds')}
+        if addr == 440:    # GrGetWinBounds -> AX,BX,CX,DX
+            for reg, val in (('AX',0),('BX',0),('CX',VIEW[0]-1),('DX',VIEW[1]-1)):
+                uc.reg_write(getattr(sys.modules['unicorn.x86_const'],
+                                     'UC_X86_REG_' + reg), val)
         if addr == 330:
             r['text'] = bytes(uc.mem_read(r['ds']*16 + r['si'], r['cx'])).decode('mac_roman')
         calls.append((addr, r))
@@ -62,7 +67,7 @@ def check_tree():
     return True
 
 def render(path):
-    img = Image.new('RGB', (540, 350), 'white'); d = ImageDraw.Draw(img)
+    img = Image.new('RGB', (VIEW[0]+16, VIEW[1]+12), 'white'); d = ImageDraw.Draw(img)
     area = text = 0
     for addr, r in calls:
         if addr == 355: area = r['ax'] & 0xff

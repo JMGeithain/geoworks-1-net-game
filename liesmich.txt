@@ -1,4 +1,4 @@
-NET 1.3 - Denkspiel fuer GeoWorks 1 (Ensemble 1.2 / GeoWorks 1.28)
+NET 1.4 - Denkspiel fuer GeoWorks 1 (Ensemble 1.2 / GeoWorks 1.28)
 ===================================================================
 
 Englische Ausgabe: NETGAME.GEO ("NET-Game"), siehe readme.txt.
@@ -37,6 +37,11 @@ MENUES
           Info ueber Net (OK, Esc oder Enter schliessen), Verlassen (F3)
   Groesse 5 x 5, 7 x 7, 9 x 9, 11 x 11, 13 x 13
   Hilfe   Hilfe zu Net (Hilfefenster mit Bildlaufleiste)
+
+FENSTER
+  Das Fenster kann maximiert werden; das Spielfeld waechst
+  dann mit und fuellt den Bildschirm. Wiederherstellen
+  bringt die kleine Ansicht zurueck.
 
 TIPPS
   - Am Rand und in den Ecken anfangen, dort gibt es wenige

@@ -1,4 +1,4 @@
-NET-GAME 1.3 - puzzle game for GeoWorks 1 (Ensemble 1.2 / GeoWorks 1.28)
+NET-GAME 1.4 - puzzle game for GeoWorks 1 (Ensemble 1.2 / GeoWorks 1.28)
 =========================================================================
 
 Game idea: "Net" from Simon Tatham's Portable Puzzle Collection.
@@ -35,6 +35,10 @@ MENUS
           About NET-Game (OK, Esc or Enter close it), Exit (F3)
   Size    5 x 5, 7 x 7, 9 x 9, 11 x 11, 13 x 13
   Help    NET-Game Help (help window with scroll bar)
+
+WINDOW
+  The window can be maximized; the board grows with it and
+  fills the screen. Restoring brings back the small view.
 
 TIPS
   - Start at the edges and corners, there are few choices there.

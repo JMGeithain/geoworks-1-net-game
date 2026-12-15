@@ -121,18 +121,32 @@ my $primary_hints=0xbe;
 # (MSG_META_QUIT). Here it goes to the application object (chunk 0x24 in
 # resource 4).
 my %Q=(grp=>0xc0,trig=>0xc2,mon=>0xc4);
-my $last_chunk=$Q{mon};   # D_DLG in app/net.nasm = $I{dlg}
+# Expand hints on the board view, as in Uki/GeoWrite/GeoDraw: without them
+# the view keeps its startup size when the window is maximized.
+my $view_hints=0xc6;
+my $last_chunk=$view_hints;   # D_DLG in app/net.nasm = $I{dlg}
 set16(\$primary,0x18,$primary_hints);
 my $view=$mkview->([$filemenu,SAME_BLOCK]);
-# Match Bounce.GEO's GVI attributes. The former 0xd010 value let this view
-# expand with the desktop and made the app appear maximized at startup.
-set16(\$view,0x2e,0x8000);
+# Board view that grows with the window, copied from Uki.GEO's GenView
+# (field 0x2a=7, attributes 0x8800, field 0x30=0x0202, preferred size
+# 0x8000/0x8000 = expand, increments 170) plus the expand hints above.
+# With Bounce's attributes (0x8000, fixed preferred size) the view stayed
+# at its startup size in a maximized window; attributes 0x8800 alone
+# crashed on maximize, the full Uki field set is needed. The maximum size
+# fields cap the view at 2048x1536. The drawing code reads the actual
+# view size (update_layout in app/net.nasm) and enlarges the board.
+set16(\$view,0x18,$view_hints);
+set16(\$view,0x2a,7);
+set16(\$view,0x2e,0x8800);
+set16(\$view,0x30,0x0202);
+set16(\$view,0x32,0x8000);
+set16(\$view,0x34,0x8000);
+set16(\$view,0x36,2048);
+set16(\$view,0x38,1536);
+set16(\$view,0x3a,170);
+set16(\$view,0x3c,170);
 set16(\$view,0x42,0x22);
 set16(\$view,0x44,0x1000|$vis_res);
-# Keep Bounce's separate preferred and maximum size fields. Set the preferred
-# drawing area to the app's canvas; permit only a small resize margin.
-set16(\$view,0x36,$w+20);
-set16(\$view,0x38,$h+10);
 my %chunks=(
     $primary_h=>[$primary,3],
     $title_h=>[text_moniker($g->{long_name}),2],
@@ -207,7 +221,12 @@ $chunks{$I{bar_h}}=[pack('vv',0x4042,4),2];
 $chunks{$I{ok}}=[base(68,sibling=>[$I{bar}|1,SAME_BLOCK],moniker=>$I{ok_m},accel=>0x0f1b,hints=>$I{ok_h},states=>0xc080).pack('vvv',0,0x1000,0x0c04),7];
 $chunks{$I{ok_m}}=[moniker('OK',0xfe),2];
 $chunks{$I{ok_h}}=[pack('vv',0x4003,4),2];
-$chunks{$primary_hints}=[pack('v2',0x4041,8).pack('v2',7,2),2];
+# Primary hints as in Tetris.GEO (expand width/height, 0x4037, 0x402c and
+# the window-size hint 0x4041): the window can be enlarged and maximized,
+# and the board view follows. The former fitted-size hint (7,2) kept the
+# view at its startup size.
+$chunks{$primary_hints}=[pack('v16',0x4014,4,0x4015,4,0x4037,4,0x402c,4,0x4041,16,0x0007,0,0,0,0x8266,0x8266),2];
+$chunks{$view_hints}=[pack('v4',0x4014,4,0x4015,4),2];
 $chunks{$Q{grp}}=[base(80,sibling=>[$filemenu|1,SAME_BLOCK],child=>[$Q{trig},SAME_BLOCK]).pack('C',2),3];
 $chunks{$Q{trig}}=[base(68,sibling=>[$Q{grp}|1,SAME_BLOCK],moniker=>$Q{mon},accel=>0x0f82).pack('vvv',$app_h,0x1004,0x001a),7];
 $chunks{$Q{mon}}=[moniker($T{quit},0),2];
