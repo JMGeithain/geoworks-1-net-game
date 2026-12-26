@@ -21,6 +21,21 @@
 ;    be read directly to seed the random generator.
 ;  * As in Snake, the code resource is writable and stays resident, so the
 ;    game state lives in CS-relative variables at the end of this file.
+; ---------------------------------------------------------------------------
+; Lesehilfe (deutsch, ergaenzt): Zwei Empfaenger teilen sich die Datei. Der
+; Prozess (G1_METHOD) besitzt nur den Info-Dialog; das Spielfeld ist ein
+; eigenes Vis-Objekt mit Methodentabelle vis_class_table (Zeichnen, Expose,
+; Tasten, Maus, Menuepunkte Groesse/Neu/Loesung/ Entsperren). VIS_ENTER merkt
+; sich bei jedem Vis-Einstieg DS:SI des Objekts in den Prozessdaten
+; (V_ODS/V_OSI) und stellt DS auf ES um; vis_ret/vis_super stellen beides vor
+; dem Ruecksprung wieder her. Der Spielzustand steht CS-relativ am Dateiende:
+; tiles[] traegt je Feld die Leitungsenden als Bits (1 rechts, 2 oben, 4
+; links, 8 unten) plus Bit 10h als Sperre, sol[] ist die ungemischte Loesung,
+; lit[] markiert die vom Server erreichbaren Felder, queue[] ist die
+; Warteschlange der Breitensuche. new_game erzeugt einen Spannbaum (generate),
+; kopiert ihn nach sol, mischt durch Drehen (scramble) und rechnet mit
+; compute_lit, was schon verbunden ist.
+; ---------------------------------------------------------------------------
 %include "ensemble12.inc"
 %include "lang.inc"
 %define PROCESS_CLASS 0x40
@@ -63,6 +78,10 @@
 %define VIS_RES   11
 %define VIS_CHUNK 0x22
 
+; VIS_ENTER/FILL: Das Makro sichert die Objektadresse und macht DS zum Segment
+; der Prozessdaten, damit [V_WIN] usw. ohne Segment- praefix erreichbar sind;
+; Spielvariablen bleiben CS-relativ. FILL ist nur eine Abkuerzung fuer
+; fill_rect mit vier Konstanten.
 %macro VIS_ENTER 0
  mov [es:V_ODS],ds
  mov [es:V_OSI],si
@@ -86,6 +105,10 @@ G1_METHOD 0x0049, info_exposed
 G1_METHOD 0x007b, info_kbd
 G1_METHOD 0x0c03, info_menu
 G1_METHOD 0x0c04, info_ok
+; Methodentabelle des Vis-Objekts: erst die Nachrichtennummern, dann in
+; gleicher Reihenfolge die Handler. Die Reihenfolge muss zur Tabelle in
+; postbuild.pl passen; die 0Cxxh-Nummern sind die eigenen Menue-Nachrichten
+; (Groessen, Neu, Loesung, Entsperren).
 vis_class_table:
  db 'G1VISCLS'
  dw 15
@@ -97,6 +120,9 @@ vis_class_table:
  dw size_5,size_7,size_9,size_11,size_13
  dw choose_new,choose_solve,choose_unlock
 
+; Prozess oeffnen/schliessen/anhaengen: V_WIN loeschen, damit vor dem ersten
+; Zeichnen niemand in ein nicht vorhandenes Fenster malt, sonst alles an die
+; Oberklasse weiterreichen.
 app_open:
  push es
  pop ds
@@ -137,6 +163,11 @@ view_closed:
 ; additionally info_kbd. The board view outputs to the Vis object, so
 ; MSG 0x0049 and 0x007b reach the process only from the info view.
 ; Taken over from BeispielApp 2.4 via Rechner 1.1.
+; Info-Dialog: V_INFO setzen, bevor der GenSummons geoeffnet wird, damit
+; view_closed das Schliessen des Dialogs vom Schliessen des Hauptfensters
+; unterscheiden kann. info_ok tut nichts, weil view_closed V_INFO bereits
+; zuruecksetzt; ESC in info_kbd schliesst den Dialog ausdruecklich, alle
+; anderen Tasten gehen weiter.
 info_menu:
  mov word [V_INFO],1
  mov ax,0x4197                    ; MSG_GEN_INTERACTION_INITIATE
@@ -219,6 +250,11 @@ info_bounds:
  ret
 
 ; Lines from info_tab: size, y, text (0 = end, size 1 = logo)
+; Info-Text aus info_tab abarbeiten: Jeder Eintrag ist Schrift- groesse,
+; Y-Position und nullterminierter Text; Groesse 1 ist das Logo (72x72,
+; waagerecht zentriert), Groesse 0 das Tabellenende. Nach dem Zeichnen wird SI
+; hinter das Nullbyte geschoben, damit der naechste Eintrag gelesen werden
+; kann.
 info_paint:
  mov al,C_DLG
  push di
@@ -404,6 +440,11 @@ info_tab:
  db 0
 
 ; ---------------------------------------------------------------- menus
+; Menuepunkte: Die Groessen-Einstiege setzen nur sizeidx und fallen in
+; size_changed/choose_new_body durch; Neu, Loesung zeigen und Entsperren rufen
+; ihre Spielfunktion und zeichnen danach neu. VIS_ENTER steht an jedem
+; Einstieg, weil Menue-Nachrichten direkt ans Vis-Objekt gehen und DS:SI erst
+; gesichert werden muss.
 size_5:
  VIS_ENTER
  mov byte [cs:sizeidx],0
@@ -446,6 +487,11 @@ choose_unlock:
  jmp vis_ret
 
 ; ---------------------------------------------------------------- vis
+; Zeichnen: V_WIN=1 bedeutet "Fenster existiert", redraw darf also malen. Beim
+; allerersten Zeichnen wird erst ein Spiel erzeugt (inited), DI (GState) liegt
+; solange auf dem Stapel, weil new_game Register veraendert. vis_exposed malt
+; selbst nichts, sondern gibt die Nachricht an die Oberklasse weiter, die dann
+; MSG_VIS_DRAW ausloest.
 vis_draw:
  VIS_ENTER
  mov word [V_WIN],1
@@ -479,6 +525,13 @@ vis_super:
  KCALL 489
  retf
 
+; Tasten: Loslassen/Statustasten ignorieren. Pfeiltasten (CH=0FFh,
+; CL=90h..93h) bewegen den roten Cursor, aber nur wenn er schon sichtbar ist;
+; der erste Pfeildruck macht ihn nur sichtbar (.show), damit er nicht von
+; einer unsichtbaren Position aus springt. Leertaste/Eingabe/D drehen rechts,
+; A links, L sperrt, N ist neu. Behandelte Tasten melden 8000h (verarbeitet),
+; der Rest geht an die Oberklasse. An den Feldraendern bleibt der Cursor
+; stehen.
 vis_kbd_char:
  VIS_ENTER
  test dl,0x81                    ; ignore key releases (see Snake)
@@ -569,6 +622,12 @@ vis_kbd_char:
  jmp vis_super
 
 ; Left button rotates anticlockwise, right button clockwise (as in Net).
+; Maus: Linke Taste dreht links, die drei anderen Tasten- Nachrichten
+; (c5/c7/c9, siehe Kopf-Kommentar) gelten als rechte Taste und drehen rechts;
+; mdir merkt die Richtung, lastmsg nur fuer die DEBUG_MOUSE-Anzeige.
+; mouse_common rechnet die Fenster- koordinate in Reihe/Spalte um (Ursprung
+; abziehen, durch cellw teilen) und verwirft Klicks ausserhalb des Feldes; der
+; Tastatur- Cursor wird versteckt, weil jetzt die Maus das Feld bestimmt.
 vis_start_select:
  VIS_ENTER
  mov byte [cs:mdir],1
@@ -620,6 +679,11 @@ mouse_common:
  mov ax,0x8000
  jmp vis_ret
 
+; Neu zeichnen ausserhalb von MSG_VIS_DRAW: Erst einen GState auf die Sicht
+; holen (begin_direct), dann MSG_VIS_DRAW ans eigene Objekt schicken, damit
+; GEOS die Clipping-Region selbst setzt und paint nicht ueber verdeckte
+; Fensterteile malt. V_ODS/V_OSI werden gerettet, weil der verschachtelte
+; Aufruf VIS_ENTER erneut ausfuehrt und sie sonst ueberschreiben wuerde.
 redraw:
  cmp word [V_WIN],0
  je .done
@@ -686,6 +750,11 @@ rand:
  mov [cs:seed],ax
  ret
 
+; Aus sizeidx alle Masse holen: Feldgroesse, Zellbreite, Leitungs- dicke,
+; Endpunkt- und Serverkasten aus den tab_*-Tabellen (die Werte dort sind
+; Gestaltungswerte fuer die Startfenstergroesse; update_layout skaliert sie
+; spaeter mit). Cursor und Server kommen in die Mitte: center = Mitte*gsize +
+; Mitte, weil die Groessen alle ungerade sind und es eine echte Mitte gibt.
 set_geometry:
  xor bh,bh
  mov bl,[cs:sizeidx]
@@ -719,6 +788,12 @@ set_geometry:
  mov [cs:center],ax
  ret
 
+; Neues Spiel: Zufallskeim aus dem BIOS-Tickzaehler (0040:006C) mit dem alten
+; Keim verknuepfen und um eine Konstante verschieben, damit auch zwei schnelle
+; Neustarts verschieden mischen; 0 wird ersetzt, weil xorshift mit 0 fuer
+; immer 0 liefern wuerde. Dann Spannbaum erzeugen, als Loesung kopieren,
+; mischen und so lange erneut mischen, bis das Feld nicht schon geloest
+; daliegt.
 new_game:
  push di
  push es
@@ -816,6 +891,14 @@ dir_bits:
  ret
 
 ; Random spanning tree grown from the server. No tile gets four ends.
+; Spannbaum wachsen lassen: lit[] bedeutet hier "schon im Baum", queue[] haelt
+; alle Baumfelder. Jeder Versuch waehlt ein zufaelliges Baumfeld und eine
+; zufaellige Richtung; verworfen wird, wenn das Feld schon drei Enden hat
+; (kein Vierfach-Kreuz), der Nachbar ausserhalb liegt oder schon im Baum ist.
+; Sonst bekommt das Feld sein Leitungsbit und der Nachbar das Gegenbit, und
+; der Nachbar wird Teil des Baums. So entsteht genau ein Weg zwischen je zwei
+; Feldern, also eine eindeutige Loesung ohne Schleifen. Nach 40000
+; Fehlversuchen (Sicherheitsgrenze, Erfahrungswert) Neustart.
 generate:
 .restart:
  xor bx,bx
@@ -871,6 +954,10 @@ generate:
 .done:
  ret
 
+; Mischen: Jedes Feld wird 0 bis 3 mal rechts gedreht (Zufalls- hochbyte und
+; 3). Gedreht wird ueber die rotcw-Tabelle, die fuer jede der 16
+; Bitkombinationen das Ergebnis enthaelt; das Sperrbit 10h kann hier noch
+; nicht gesetzt sein und geht durch AND 0Fh weg.
 scramble:
  xor bx,bx
 .tile:
@@ -899,6 +986,11 @@ scramble:
  ret
 
 ; Flood fill from the server along matching pipe ends.
+; Verbundene Felder per Breitensuche ab Server: Ein Nachbar zaehlt nur, wenn
+; das eigene Feld ein Ende zu ihm hat UND er das Gegen- ende zurueck hat;
+; einseitige Enden sind Sackgassen. lit[] verhindert Doppelbesuche, queue[]
+; ist die Arbeitsliste mit Kopf- und Endzeiger. Am Ende ist litcount die Zahl
+; erreichter Felder und won genau dann 1, wenn alle Felder erreicht wurden.
 compute_lit:
  xor bx,bx
 .clear:
@@ -964,6 +1056,11 @@ cursor_index:
  ret
 
 ; AL = 0 clockwise, 1 anticlockwise
+; Feld unter dem Cursor drehen: Nach Gewinn oder gezeigter Loesung ist Drehen
+; gesperrt, ebenso bei gesetztem Sperrbit 10h. Das Sperrbit wird vor dem
+; Drehen abgetrennt (DH) und danach wieder angeklebt, weil rotcw/rotccw nur
+; die unteren vier Bits kennen. Jeder erfolgreiche Drehzug zaehlt als Zug und
+; loest compute_lit aus.
 rotate_cursor:
  cmp byte [cs:won],0
  jne .no
@@ -996,6 +1093,11 @@ rotate_cursor:
 .no:
  ret
 
+; Sperre umschalten bzw. alle Sperren loesen: Sperren ist nur ein Merker des
+; Spielers ("dieses Feld stimmt schon"), es aendert weder Leitungen noch
+; Verbindung; deshalb kein compute_lit noetig. show_solution kopiert sol[]
+; ueber tiles[] (Sperren fallen dabei weg), rechnet die Verbindung neu und
+; sperrt weiteres Drehen.
 toggle_lock:
  cmp byte [cs:won],0
  jne .no
@@ -1218,6 +1320,10 @@ update_layout:
 .s:
  ret
 
+; Gesamtbild: Erst Layout an die wirkliche Fenstergroesse anpassen, dann
+; weisser Grund, Titel, dunkelgrauer Rahmen (er scheint als Gitterlinie
+; zwischen den um ein Pixel eingerueckten Feldern durch), jedes Feld einzeln
+; und zum Schluss die Seitenleiste.
 paint:
  call update_layout
  mov ax,C_WHITE
@@ -1261,6 +1367,13 @@ paint:
  jmp paint_panel
 
 ; Draw tile pidx.
+; Ein Feld malen: Aus dem Index Reihe/Spalte und daraus die Pixelgrenzen
+; x0/x1/y0/y1 sowie den Leitungsstreifen px0..px1/ py0..py1 in der Feldmitte
+; ableiten. Hintergrund weiss, bei Sperre hellgrau; Leitungen schwarz,
+; verbunden (clit) tuerkis. Jedes gesetzte Bit malt einen Streifen von der
+; Mitte zur Feldkante. Server (Mitte, blauer Kasten) und Endpunkte mit genau
+; einem Ende (popcnt=1, Kasten in Leitungsfarbe) bekommen einen Kasten mit
+; schwarzem Rand; der rote Cursorrahmen kommt zuletzt obendrauf.
 draw_cell:
  mov bx,ax
  mov al,[cs:tiles+bx]
@@ -1493,6 +1606,11 @@ buf_draw:
  mov cx,[cs:blen]
  jmp draw_text
 
+; Seitenleiste: Groesse, Zuege und Verbunden-Zahl als Pufferzeilen, darunter
+; gross der Status (geloest gruen, Loesung gezeigt rot) und die Hilfezeilen
+; aus der LINE-Liste (Laengenbyte vor jedem Text, 0 beendet). hint_off/hint_dy
+; kommen aus update_layout, damit die Hinweise bei kleinem Fenster enger
+; stehen.
 paint_panel:
  mov ax,C_BLACK
  call set_text_color
